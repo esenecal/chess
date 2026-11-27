@@ -10,7 +10,9 @@ import com.google.gson.Gson;
 import io.javalin.websocket.WsConfig;
 import requestresult.*;
 import service.*;
+import websocket.WebSocketHandler;
 
+import java.net.http.WebSocket;
 import java.util.Map;
 
 public class Server {
@@ -22,10 +24,13 @@ public class Server {
     // Got this idea from the CS 240 Discord.
     UserDAO userDAO;
     AuthDAO authDAO;
-
-    GameDAO gameDAO = new MemoryGameDAO();
+    GameDAO gameDAO;
+    WebSocketHandler wsHandler;
 
     public Server() {
+
+        this.wsHandler = new WebSocketHandler();
+
         try {
             this.userDAO = new SqlUserDAO();
             this.authDAO = new SqlAuthDAO();
@@ -48,10 +53,15 @@ public class Server {
 
     }
 
+    /**
+     * According to the type of websocket action, call the method within the WebSocketHandler that fulfills the action.
+     */
     private void websocket(WsConfig wsConfig) {
-        wsConfig.onConnect();
-        wsConfig.onMessage();
-        wsConfig.onClose();
+        // The wsHandler is essentially a 3-in-one object that fits the requirements for each.
+        // See PetShop PetServer.
+        wsConfig.onConnect(wsHandler);
+        wsConfig.onMessage(wsHandler);
+        wsConfig.onClose(wsHandler);
     }
 
     // https://masteryls.com/course/7b46ce1a-2b79-4455-b706-aea79f1b51ac/topic/def865eb-0fc9-4383-a2a2-05bb46528ab1
