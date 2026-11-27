@@ -355,3 +355,21 @@ General Functionality:
         - RC sends RESIGN:
             - Server marks game as over, preventing any more moves. Game is updated in db.
             - Server sends NOTIFICATION to all clients that the RC has resigned. Players and observers.
+
+### Pet Shop Demo
+
+Note that the ws handler for the server uses a WebSocketHandler. This is because the WS onConnect, etc functions require
+some sort of wsConnectHandler, wsMessageHandler, etc, each of which the WebSocketHandler implements. Thus, we can use an
+object from one class to handle all websocket stuff in those messages. You could, if you want, split these up into
+individual classes.
+
+The WebSocketHandler itself takes a ConnectionManager object in its constructor, which is yet another class that handles
+who is connected to who and broadcasting that information. A ConnectionManager itself contains a map of
+Connection-String.
+
+The WSH overrides various methods in the javalin handlers to incorporate its own functionality. Each interface appears
+to just have a method for handleConnection, handleMessage, etc. with context objects as their parameters. In other
+words, we are just implementing a method that will be called by the endpoint. No big deal.
+
+See https://javadoc.io/doc/io.javalin/javalin/6.7.0/io/javalin/websocket/WsConnectHandler.html
+
