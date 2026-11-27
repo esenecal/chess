@@ -312,3 +312,46 @@ layered architecture seems reasonable:
     - handles the logic for the input received from the repl layer. Sends output to the ui.
 - serverfacade (ServerFacade)
     - Provides a simplified interface for communicating with the server.
+
+## Phase 6
+
+General Functionality:
+
+- Client
+    - On beginning of play/observing game:
+        - Open websocket connection to server with /ws endpoint.
+        - This is done by sending a CONNECT WebSocket message to the server.
+        - Move to gameplay UI.
+            - Clear the screen, draw the chess board according to LOAD_GAME message.
+- WebSocket
+    - user game commands: client -> server interactions.
+    - server messages: server -> client interactions.
+        - LOAD_GAME (game): send a game state to a client (which will then draw it).
+        - ERROR (string errorMessage): message sent to client due to invalid command.
+            - message must include "Error".
+        - NOTIFICATION (String message): message to tell a player when another does something.
+    - UGC and SMs must be encoded as a java class to be serialized and deserialized from JSON.
+        - UserGameCommand and ServerMessage are provided.
+    - You must support a chess_move functionality. consider an expansion.
+    - Ensure the design supports a move field when serializing the make_move command.
+    - A good option is to create various subclasses for the different types of messages.
+    - Interaction flow:
+        - Root Client starts gameplay with CONNECT UGC.
+        - Server sends NOTIFICATION SMs to all clients connected. Use the right usernames.
+        - if a UCG is invalid due to authToken, gameID issues, whatever, the server should send an error message to the
+          root client, not to any other.
+        - Root Client sends connect. Server sends LOAD_GAME back to Root
+            - Server sends NOTIFICATION to all other clients informing that RC. is connected as a player (with team) or
+              observer).
+        - RC sends MAKE_MOVE:
+            - Server verifies move.
+            - game updated according to move, and updated in db.
+            - Server sends LOAD_GAME message to all clients in game, including RC.
+            - Sends Notification message to all other clients of what move was made.
+            - Notifies a check, checkmate, or stalemate to all clients as needed.
+        - RC sends LEAVE:
+            - game is updated to remove RC in db.
+            - Server sends Notification to all other clients that the RC has left (players and observers.)
+        - RC sends RESIGN:
+            - Server marks game as over, preventing any more moves. Game is updated in db.
+            - Server sends NOTIFICATION to all clients that the RC has resigned. Players and observers.

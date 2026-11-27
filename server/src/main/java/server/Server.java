@@ -7,6 +7,7 @@ import dataaccess.sql.SqlUserDAO;
 import io.javalin.*;
 import io.javalin.http.Context;
 import com.google.gson.Gson;
+import io.javalin.websocket.WsConfig;
 import requestresult.*;
 import service.*;
 
@@ -40,10 +41,17 @@ public class Server {
                 .delete("/session", this::logoutUser)
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
-                .put("/game", this::joinGame);
+                .put("/game", this::joinGame)
+                .ws("/ws", this::websocket);
 
         // Register your endpoints and exception handlers here.
 
+    }
+
+    private void websocket(WsConfig wsConfig) {
+        wsConfig.onConnect();
+        wsConfig.onMessage();
+        wsConfig.onClose();
     }
 
     // https://masteryls.com/course/7b46ce1a-2b79-4455-b706-aea79f1b51ac/topic/def865eb-0fc9-4383-a2a2-05bb46528ab1
