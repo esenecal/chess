@@ -373,3 +373,6 @@ words, we are just implementing a method that will be called by the endpoint. No
 
 See https://javadoc.io/doc/io.javalin/javalin/6.7.0/io/javalin/websocket/WsConnectHandler.html
 
+A record, SessionConnection, Implements Connection and contains
+a [Session](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/websocket/api/Session.html) object. It implements
+functionality for checking if the connection is open and sending messages.
