@@ -9,6 +9,13 @@ import java.util.Objects;
  * methods.
  */
 public class UserGameCommand {
+    /*
+{
+"commandType":
+"authToken":
+"gameID":
+}
+     */
 
     private final CommandType commandType;
 
