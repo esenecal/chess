@@ -53,7 +53,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
      */
     private ServerMessage connectCommand(UserGameCommand command) {
         // send back a loadgame message. See Game Play Sequence Diagram, MasteryLS Phase 6.
-
+        // send load game to root client.
+        // send a notification message to all the clients in game, both players and observers.
         return new ServerMessage(null);
     }
 
