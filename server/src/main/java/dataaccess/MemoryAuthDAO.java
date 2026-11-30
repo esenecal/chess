@@ -28,4 +28,9 @@ public class MemoryAuthDAO implements AuthDAO {
     public void removeAllAuthData() {
         authMap.clear();
     }
+
+    @Override
+    public AuthData getAuthWithUser(String username) throws DataAccessException {
+        return null;
+    }
 }

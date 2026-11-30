@@ -91,6 +91,14 @@ public class UserService {
             throw new UnauthorizedCredentialsException("Error: unauthorized");
         }
 
+        // We have verified that the existing user exists.
+        // now, check if the user is already logged in.
+        AuthData check = authDAO.getAuthWithUser(request.username());
+        // if check is not null, the user is logged in.
+        if (check != null) {
+            throw new UnauthorizedCredentialsException("Error: unauthorized");
+        }
+
         // create auth with existing user data
         AuthData authData = new AuthData(generateAuthToken(), existingUser.username());
         authDAO.createAuth(authData);
