@@ -19,8 +19,12 @@ public class ConnectionManager {
         this.connectionMap = new ConcurrentHashMap<>();
     }
 
-    public void addConnection(Connection conn, String username) {
+    public void addConn(Connection conn, String username) {
         this.connectionMap.put(conn, username);
+    }
+
+    public void removeConn(Connection conn) {
+        this.connectionMap.remove(conn);
     }
 
 }

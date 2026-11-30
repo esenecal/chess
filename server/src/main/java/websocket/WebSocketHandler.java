@@ -12,6 +12,9 @@ import websocket.messages.ServerMessage;
  */
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
+    // See petshop WebSocketHandler. We have a connectionmanager to hold all the connections.
+    public WebSocketHandler()
+
     @Override
     public void handleConnect(@NotNull WsConnectContext ctx) throws Exception {
         ctx.enableAutomaticPings();
