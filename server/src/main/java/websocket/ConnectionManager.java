@@ -8,7 +8,11 @@ public class ConnectionManager {
     // This contains a map that holds players/observers and the corresponding connection (websocket session).
     // The ordering is important. One value can have multiple keys, but only unique keys can exist.
     // Thus, as the API tests and whatnot require a user to be able to be logged in at the same time from
-    // different clients (according to separate testing), we say that one user can have multiple connections.
+    // different clients (according to separate testing I conducted),
+    // we say that one user can have multiple connections.
+
+    // the issue is that we will need to iterate through the connectionMap to find connections corresponding to
+    // usernames, but that is what it is at this moment.
     private final ConcurrentMap<Connection, String> connectionMap;
 
     public ConnectionManager() {
