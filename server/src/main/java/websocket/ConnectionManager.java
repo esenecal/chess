@@ -1,5 +1,7 @@
 package websocket;
 
+import java.io.IOException;
+import java.util.Collection;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -13,6 +15,9 @@ public class ConnectionManager {
 
     // the issue is that we will need to iterate through the connectionMap to find connections corresponding to
     // authTokens, but that is what it is at this moment.
+
+    // ANOTHER OPTION: do string set(connection), and just add to the set of connections. then we have one username
+    // associated with as many connections as we want.
     private final ConcurrentMap<Connection, String> connectionMap;
 
     public ConnectionManager() {
@@ -27,4 +32,31 @@ public class ConnectionManager {
         this.connectionMap.remove(conn);
     }
 
+    // These below should be updated to handle a notification server message.
+
+    /**
+     * Notify a singular user.
+     */
+    public void notify(String username, String message) throws IOException {
+        // see PetShop connection manager.
+        for (Connection conn : connectionMap.keySet()) {
+            // if the username associated with this connection is the proper username
+            if (connectionMap.get(conn).equals(username)) {
+                // send a message.
+                conn.send(message);
+            }
+        }
+    }
+
+    /**
+     * Notify a group of users represented as a collection.
+     */
+    public void notify(Collection<String> usernames, String message) throws IOException {
+        for (Connection conn : connectionMap.keySet()) {
+            // Check if the username of the connectionMap key is in the username array collection.
+            if (usernames.contains(connectionMap.get(conn))) {
+                conn.send(message);
+            }
+        }
+    }
 }

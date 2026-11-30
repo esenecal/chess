@@ -24,6 +24,9 @@ public record Connection(Session session) {
         return session.isOpen();
     }
 
+    /**
+     * Send a message to a client over a websocket connection.
+     */
     public void send(String msg) throws IOException {
         // synchronized locks session, ensuring that only one thread can use this session.
         // this ensures that various requests made on the session will not cause any issues.
