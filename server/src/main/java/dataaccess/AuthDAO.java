@@ -31,6 +31,4 @@ public interface AuthDAO {
      * @throws DataAccessException throws DataAccessException
      */
     void removeAllAuthData() throws DataAccessException;
-
-    AuthData getAuthWithUser(String username) throws DataAccessException;
 }

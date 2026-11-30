@@ -58,34 +58,6 @@ public class SqlAuthDAO implements AuthDAO {
         }
     }
 
-    /**
-     * Get authData using the username.
-     */
-    public AuthData getAuthWithUser(String username) throws DataAccessException {
-        // create connection.
-        try (var conn = DatabaseManager.getConnection()) {
-            var statement = "SELECT auth_token, username FROM auth WHERE username=?;";
-            // preparedStatement. Insert authToken.
-            try (var ps = conn.prepareStatement(statement)) {
-                ps.setString(1, username);
-                try (var rs = ps.executeQuery()) {
-                    // there should only be one!
-                    if (rs.next()) {
-                        String rsAuthToken = rs.getString("auth_token");
-                        String rsUsername = rs.getString("username");
-
-                        return new AuthData(rsAuthToken, rsUsername);
-                    } else {
-                        // no existing auth data.
-                        return null;
-                    }
-                }
-            }
-        } catch (SQLException ex) {
-            throw new DataAccessException("Error: issue getting authentication");
-        }
-    }
-
     @Override
     public void deleteAuth(AuthData authData) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {

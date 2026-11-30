@@ -103,11 +103,6 @@ public class AuthSQLTest {
     }
 
     @Test
-    public void getAuthUsername() {
-        
-    }
-
-    @Test
     public void getAuthSuccess() {
         try (var conn = DatabaseManager.getConnection()) {
             clearTable();
