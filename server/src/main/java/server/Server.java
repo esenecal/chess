@@ -29,8 +29,6 @@ public class Server {
 
     public Server() {
 
-        this.wsHandler = new WebSocketHandler();
-
         try {
             this.userDAO = new SqlUserDAO();
             this.authDAO = new SqlAuthDAO();
@@ -38,6 +36,8 @@ public class Server {
         } catch (DataAccessException ex) {
             System.out.println(ex.getMessage());
         }
+
+        this.wsHandler = new WebSocketHandler(authDAO);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .delete("/db", this::clearDB)

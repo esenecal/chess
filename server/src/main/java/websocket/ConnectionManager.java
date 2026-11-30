@@ -12,7 +12,7 @@ public class ConnectionManager {
     // we say that one user can have multiple connections.
 
     // the issue is that we will need to iterate through the connectionMap to find connections corresponding to
-    // usernames, but that is what it is at this moment.
+    // authTokens, but that is what it is at this moment.
     private final ConcurrentMap<Connection, String> connectionMap;
 
     public ConnectionManager() {
