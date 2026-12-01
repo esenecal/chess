@@ -6,8 +6,8 @@ public class ServerLoadGameMessage extends ServerMessage {
 
     private final ChessGame game;
 
-    public ServerLoadGameMessage(ServerMessageType type, ChessGame game) {
-        super(type);
+    public ServerLoadGameMessage(ChessGame game) {
+        super(ServerMessageType.LOAD_GAME);
         this.game = game;
     }
 

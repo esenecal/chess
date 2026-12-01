@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerMessage;
+import websocket.messages.ServerNotificationMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +93,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         var notifyList = new ArrayList<String>(List.of(gameData.whiteUsername(), gameData.blackUsername()));
         // remove the current player.
         notifyList.remove(username);
-        String notify_message = new Gson().toJson(new )
+        String notify_message = new Gson().toJson(new ServerNotificationMessage(NO))
         wsConnections.notify(notifyList, );
     }
 
