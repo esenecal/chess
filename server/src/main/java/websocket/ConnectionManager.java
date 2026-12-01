@@ -7,17 +7,8 @@ import java.util.concurrent.ConcurrentMap;
 
 public class ConnectionManager {
     // See petshop manager
-    // This contains a map that holds players/observers and the corresponding connection (websocket session).
-    // The ordering is important. One value can have multiple keys, but only unique keys can exist.
-    // Thus, as the API tests and whatnot require a user to be able to be logged in at the same time from
-    // different clients (according to separate testing I conducted),
-    // we say that one user can have multiple connections.
-
-    // the issue is that we will need to iterate through the connectionMap to find connections corresponding to
-    // authTokens, but that is what it is at this moment.
-
-    // ANOTHER OPTION: do string set(connection), and just add to the set of connections. then we have one username
-    // associated with as many connections as we want.
+    // contains a map of connections and games.
+    // A connection is associated with the gameID that the player is connected to.
     private final ConcurrentMap<Connection, Integer> connectionMap;
 
     public ConnectionManager() {
