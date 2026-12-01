@@ -107,6 +107,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleClose(@NotNull WsCloseContext ctx) throws Exception {
+        wsConnections.removeConn(new Connection(ctx.session));
         System.out.println("WebSocket Closed");
     }
 }
