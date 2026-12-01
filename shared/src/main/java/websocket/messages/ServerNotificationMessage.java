@@ -1,5 +1,6 @@
 package websocket.messages;
 
+// See MasteryLS Phase 6
 public class ServerNotificationMessage extends ServerMessage {
 
     private final String message;
