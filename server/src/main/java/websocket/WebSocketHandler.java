@@ -57,12 +57,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // get username.
         AuthData authData = authDAO.getAuth(command.getAuthToken());
         // Add the connection. If the user is already connected, this is redundant. See PetShop WebSocketHandler
-        wsConnections.addConn(new Connection(ctx.session), authData.username());
+        Connection conn = new Connection(ctx.session);
 
         // Check the command type. Depending on the command, call a specific command.
         switch (command.getCommandType()) {
             case CONNECT:
-                connectCommand(command, ctx.session, authData.username());
+                connectCommand(command, conn, authData.username());
                 break;
             case MAKE_MOVE:
                 ctx.send("\"MAKE_MOVE\"");
@@ -81,29 +81,28 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     /**
      * Create a websocket connection for a player/observer
      */
-    private void connectCommand(UserGameCommand command, Session session, String username) throws Exception {
+    private void connectCommand(UserGameCommand command, Connection conn, String username) throws Exception {
         // send back a loadgame message. See Game Play Sequence Diagram, MasteryLS Phase 6.
         // get game data
         int gameID = command.getGameID();
+        // update the gameID. We are now connected to a game.
+        wsConnections.addConn(conn, gameID);
         GameData gameData = gameDAO.getGame(gameID);
         String load_message = new Gson().toJson(new ServerLoadGameMessage(gameData.game()));
         // Send load game to message to root client.
-        wsConnections.notify(new Connection(session), load_message);
+        wsConnections.notify(conn, load_message);
 
         // send a notification message to all the clients in game, both players and observers.
         String message;
-        ArrayList<String> notifyList = new ArrayList<>();
         if (gameData.whiteUsername().equals(username)) {
             message = username + " has joined the game as white.";
             // add the opposite team player
-            notifyList.add(gameData.blackUsername());
         } else {
             message = username + " has joined the game as black.";
-            notifyList.add(gameData.whiteUsername());
         }
-        
+
         String notify_message = new Gson().toJson(new ServerNotificationMessage(message));
-        wsConnections.notify(notifyList, notify_message);
+        wsConnections.notify(conn, gameID, notify_message);
     }
 
     @Override

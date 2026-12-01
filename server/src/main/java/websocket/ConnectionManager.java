@@ -18,14 +18,14 @@ public class ConnectionManager {
 
     // ANOTHER OPTION: do string set(connection), and just add to the set of connections. then we have one username
     // associated with as many connections as we want.
-    private final ConcurrentMap<Connection, String> connectionMap;
+    private final ConcurrentMap<Connection, Integer> connectionMap;
 
     public ConnectionManager() {
         this.connectionMap = new ConcurrentHashMap<>();
     }
 
-    public void addConn(Connection conn, String username) {
-        this.connectionMap.put(conn, username);
+    public void addConn(Connection conn, Integer gameID) {
+        this.connectionMap.put(conn, gameID);
     }
 
     public void removeConn(Connection conn) {
@@ -37,17 +37,16 @@ public class ConnectionManager {
     /**
      * Notify a singular user.
      */
-    public void notify(String username, String message) throws IOException {
-        // see PetShop connection manager.
-        for (Connection conn : connectionMap.keySet()) {
-            // if the username associated with this connection is the proper username
-            if (connectionMap.get(conn).equals(username)) {
-                // send a message.
-                conn.send(message);
-            }
-        }
-    }
-
+//    public void notify(int gameID, String message) throws IOException {
+//        // see PetShop connection manager.
+//        for (Connection conn : connectionMap.keySet()) {
+//            // if the username associated with this connection is the proper username
+//            if (connectionMap.get(conn) == gameID) {
+//                // send a message.
+//                conn.send(message);
+//            }
+//        }
+//    }
     public void notify(Connection conn, String message) throws IOException {
         // verify the connection exists.
         if (connectionMap.get(conn) != null) {
@@ -58,10 +57,11 @@ public class ConnectionManager {
     /**
      * Notify a group of users represented as a collection.
      */
-    public void notify(Collection<String> usernames, String message) throws IOException {
+    public void notify(Connection exception, int gameID, String message) throws IOException {
         for (Connection conn : connectionMap.keySet()) {
-            // Check if the username of the connectionMap key is in the username array collection.
-            if (usernames.contains(connectionMap.get(conn))) {
+            // notify all connections associated with this game ID, except for an excepted user.
+            // See petshop.
+            if (connectionMap.get(conn) == gameID && conn != exception) {
                 conn.send(message);
             }
         }
