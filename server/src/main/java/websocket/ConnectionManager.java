@@ -23,7 +23,12 @@ public class ConnectionManager {
         this.connectionMap.remove(conn);
     }
 
-    // These below should be updated to handle a notification server message.
+    /**
+     * Verify that the gameID provided matches the one associated with the connection.
+     */
+    public boolean verifyGame(Connection conn, int gameID) {
+        return (connectionMap.get(conn) == gameID);
+    }
 
     public void notify(Connection conn, String message) throws IOException {
         // verify the connection exists.

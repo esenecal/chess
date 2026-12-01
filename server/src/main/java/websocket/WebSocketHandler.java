@@ -1,5 +1,6 @@
 package websocket;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
@@ -10,6 +11,7 @@ import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
+import websocket.commands.UserMakeMoveCommand;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerMessage;
@@ -53,6 +55,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleMessage(@NotNull WsMessageContext ctx) throws Exception {
         // The server receives a message from the client, which would be JSON message in the format of UserGameCommand
+
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
 
         // get username.
@@ -69,7 +72,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     connectCommand(command, conn, authData.username());
                     break;
                 case MAKE_MOVE:
-                    ctx.send("\"MAKE_MOVE\"");
+                    var moveCommand = new Gson().fromJson(ctx.message(), UserMakeMoveCommand.class);
+                    makeMoveCommand(moveCommand, conn, authData.username());
                     break;
                 case LEAVE:
                     ctx.send("\"LEAVE\"");
@@ -118,7 +122,32 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         wsConnections.notify(conn, gameID, notifyMessage);
     }
 
-    private void makeMoveCommand(UserGameCommand command, Connection conn, String username) throws Exception {
+    private void makeMoveCommand(UserMakeMoveCommand command, Connection conn, String username) throws Exception {
+        // get the game. Verify that we have the right one.
+        int gameID = command.getGameID();
+        if (!wsConnections.verifyGame(conn, gameID)) {
+            throw new Exception("Error: User is attempting to move in a game they are not connected to.");
+        }
+
+        GameData gameData = gameDAO.getGame(gameID);
+        ChessGame game = gameData.game();
+
+        // verify move.
+        game.makeMove(command.getMove());
+        // If all is well (and it should be if we reach this code), update database.
+        GameData updatedGame = new GameData(
+                gameData.gameID(),
+                gameData.whiteUsername(),
+                gameData.blackUsername(),
+                gameData.gameName(),
+                game
+        );
+        gameDAO.updateGame(updatedGame);
+
+        // load game message for client.
+        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(game));
+        // Send load game to message to root client.
+        wsConnections.notify(conn, loadMessage);
 
     }
 
