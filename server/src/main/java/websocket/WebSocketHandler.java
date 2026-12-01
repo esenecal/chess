@@ -59,23 +59,26 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // The server receives a message from the client, which would be JSON message in the format of UserGameCommand
 
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
-
-        // get username.
-        AuthData authData = authDAO.getAuth(command.getAuthToken());
-        // Add the connection. If the user is already connected, this is redundant. See PetShop WebSocketHandler
         Connection conn = new Connection(ctx.session);
-        // provide a dummy gameID just to get the connection added.
-        wsConnections.addConn(conn, command.getGameID());
-
-        // Check the command type. Depending on the command, call a specific command.
+        
         try {
+            AuthData authData = authDAO.getAuth(command.getAuthToken());
+            if (authData == null) {
+                throw new DataAccessException("Error: Invalid authorization.");
+            }
+            String username = authData.username();
+            // Add the connection. If the user is already connected, this is redundant. See PetShop WebSocketHandler
+            // provide a dummy gameID just to get the connection added.
+            wsConnections.addConn(conn, username, command.getGameID());
+
+            // Check the command type. Depending on the command, call a specific command.
             switch (command.getCommandType()) {
                 case CONNECT:
                     connectCommand(command, conn, authData.username());
                     break;
                 case MAKE_MOVE:
                     var moveCommand = new Gson().fromJson(ctx.message(), UserMakeMoveCommand.class);
-                    makeMoveCommand(moveCommand, conn, authData.username());
+                    makeMoveCommand(moveCommand, conn, username);
                     break;
                 case LEAVE:
                     ctx.send("\"LEAVE\"");
@@ -108,7 +111,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         String loadMessage = new Gson().toJson(new ServerLoadGameMessage(gameData.game()));
         // Send load game to message to root client.
-        wsConnections.notify(conn, loadMessage);
+        wsConnections.notify(username, loadMessage);
 
         // send a notification message to all the clients in game, both players and observers.
         String message;
@@ -120,7 +123,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
-        wsConnections.notify(conn, gameID, notifyMessage);
+        wsConnections.notify(username, gameID, notifyMessage);
     }
 
     private void makeMoveCommand(UserMakeMoveCommand command, Connection conn, String username) throws Exception {
@@ -158,7 +161,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 getChessNotation(startPosition) + " to " +
                 getChessNotation(endPosition) + ".";
         String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
-        wsConnections.notify(conn, gameID, notifyMessage);
+        wsConnections.notify(username, gameID, notifyMessage);
 
     }
 

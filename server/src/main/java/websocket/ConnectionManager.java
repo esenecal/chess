@@ -9,20 +9,32 @@ public class ConnectionManager {
     // contains a map of connections and games.
     // A connection is associated with the gameID that the player is connected to.
     private final ConcurrentMap<Connection, Integer> gameMap;
-//    private final ConcurrentMap<Connection, String> usernameMap;
+    private final ConcurrentMap<String, Connection> usernameMap;
 
     public ConnectionManager() {
         this.gameMap = new ConcurrentHashMap<>();
-//        this.usernameMap = new ConcurrentHashMap<>();
+        this.usernameMap = new ConcurrentHashMap<>();
     }
 
-    public void addConn(Connection conn, Integer gameID) {
-        this.gameMap.put(conn, gameID);
-        System.out.println();
+    public void addConn(Connection conn, String username, Integer gameID) {
+        // if there is already a conn-game connection associated with this username, remove it.
+        Connection existingConnection = usernameMap.get(username);
+        if (existingConnection != null && gameMap.get(existingConnection) != null) {
+            // removes the existing conn-game connection associated with this username.
+            gameMap.remove(usernameMap.get(username));
+        }
+        // update.
+        usernameMap.put(username, conn);
+        gameMap.put(conn, gameID);
     }
 
     public void removeConn(Connection conn) {
-        this.gameMap.remove(conn);
+        gameMap.remove(conn);
+        for (String username : usernameMap.keySet()) {
+            if (usernameMap.get(username) == conn) {
+                usernameMap.remove(username);
+            }
+        }
     }
 
     /**
@@ -32,10 +44,22 @@ public class ConnectionManager {
         return (gameMap.get(conn) == gameID);
     }
 
+    public void notify(String username, String message) throws IOException {
+        // verify the connection exists.
+        Connection conn = usernameMap.get(username);
+        try {
+            if (conn != null) {
+                conn.send(message);
+            }
+        } catch (IOException ex) {
+            throw new IOException("Error: issue notifying client.");
+        }
+    }
+
     public void notify(Connection conn, String message) throws IOException {
         // verify the connection exists.
         try {
-            if (gameMap.get(conn) != null) {
+            if (conn != null) {
                 conn.send(message);
             }
         } catch (IOException ex) {
@@ -46,7 +70,8 @@ public class ConnectionManager {
     /**
      * Notify a group of users represented as a collection.
      */
-    public void notify(Connection exception, int gameID, String message) throws IOException {
+    public void notify(String username, int gameID, String message) throws IOException {
+        Connection exception = usernameMap.get(username);
         try {
             for (Connection conn : gameMap.keySet()) {
                 // notify all connections associated with this game ID, except for an excepted user.
@@ -63,7 +88,7 @@ public class ConnectionManager {
     public void notifyAll(int gameID, String message) throws IOException {
         try {
             for (Connection conn : gameMap.keySet()) {
-                // notify all connections associated with this game ID, except for an excepted user.
+                // notify all connections associated with this game ID
                 // See petshop.
                 if (gameMap.get(conn) == gameID) {
                     conn.send(message);
