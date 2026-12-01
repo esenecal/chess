@@ -106,19 +106,19 @@ public class ChessGame {
         ChessPiece piece = gameBoard.getPiece(startPosition);
         if (piece == null) {
             // if there is no piece to move, throw an exception.
-            throw new InvalidMoveException("No piece at position");
+            throw new InvalidMoveException("Error: No piece at position");
         }
 
         if (piece.getTeamColor() != currentPlayer) {
             // if it is not the piece's turn, throw error.
-            throw new InvalidMoveException("Out of Turn");
+            throw new InvalidMoveException("Error: Out of Turn");
         }
 
         // determine if something is a legal move.
         Collection<ChessMove> validMoves = validMoves(startPosition);
         if (!validMoves.contains(move)) {
             // if it cannot make a proper move, then throw exception.
-            throw new InvalidMoveException("Invalid Move");
+            throw new InvalidMoveException("Error: Invalid Move");
         }
 
         // Actually move the piece.
@@ -189,7 +189,7 @@ public class ChessGame {
                     // check to see if there is a piece here, and the piece is a king.
                     ChessPosition endPosition = move.getEndPosition();
                     if (gameBoard.getPiece(endPosition) != null &&
-                        gameBoard.getPiece(endPosition).getPieceType() == ChessPiece.PieceType.KING) {
+                            gameBoard.getPiece(endPosition).getPieceType() == ChessPiece.PieceType.KING) {
                         return true;
                     }
                 }
@@ -262,6 +262,7 @@ public class ChessGame {
 
     /**
      * Check all pieces of a color on the board and ensure they do not have valid moves.
+     *
      * @return boolean: returns true if no piece of this color has a valid move.
      */
     private boolean checkAllForNoValidMoves(TeamColor teamColor) {
