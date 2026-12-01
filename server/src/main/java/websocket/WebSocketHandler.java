@@ -86,15 +86,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // get game data
         int gameID = command.getGameID();
         GameData gameData = gameDAO.getGame(gameID);
-        String load_message = new Gson().toJson(new ServerLoadGameMessage(LOAD_GAME, gameData.game()));
+        String load_message = new Gson().toJson(new ServerLoadGameMessage(gameData.game()));
         // Send load game to message to root client.
         wsConnections.notify(new Connection(session), load_message);
+
         // send a notification message to all the clients in game, both players and observers.
-        var notifyList = new ArrayList<String>(List.of(gameData.whiteUsername(), gameData.blackUsername()));
-        // remove the current player.
-        notifyList.remove(username);
-        String notify_message = new Gson().toJson(new ServerNotificationMessage(NO))
-        wsConnections.notify(notifyList, );
+        String message;
+        ArrayList<String> notifyList = new ArrayList<>();
+        if (gameData.whiteUsername().equals(username)) {
+            message = username + " has joined the game as white.";
+            // add the opposite team player
+            notifyList.add(gameData.blackUsername());
+        } else {
+            message = username + " has joined the game as black.";
+            notifyList.add(gameData.whiteUsername());
+        }
+        
+        String notify_message = new Gson().toJson(new ServerNotificationMessage(message));
+        wsConnections.notify(notifyList, notify_message);
     }
 
     @Override
