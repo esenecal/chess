@@ -63,26 +63,26 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         wsConnections.addConn(conn, -1);
 
         // Check the command type. Depending on the command, call a specific command.
-        switch (command.getCommandType()) {
-            case CONNECT:
-                try {
+        try {
+            switch (command.getCommandType()) {
+                case CONNECT:
                     connectCommand(command, conn, authData.username());
-                } catch (Exception ex) {
-                    String errorMessage = new Gson().toJson(new ServerErrorMessage(ex.getMessage()));
-                    wsConnections.notify(conn, errorMessage);
-                }
-                break;
-            case MAKE_MOVE:
-                ctx.send("\"MAKE_MOVE\"");
-                break;
-            case LEAVE:
-                ctx.send("\"LEAVE\"");
-                break;
-            case RESIGN:
-                ctx.send("\"RESIGN\"");
-                break;
-            default:
-                break;
+                    break;
+                case MAKE_MOVE:
+                    ctx.send("\"MAKE_MOVE\"");
+                    break;
+                case LEAVE:
+                    ctx.send("\"LEAVE\"");
+                    break;
+                case RESIGN:
+                    ctx.send("\"RESIGN\"");
+                    break;
+                default:
+                    break;
+            }
+        } catch (Exception ex) {
+            String errorMessage = new Gson().toJson(new ServerErrorMessage(ex.getMessage()));
+            wsConnections.notify(conn, errorMessage);
         }
     }
 
@@ -116,6 +116,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
         wsConnections.notify(conn, gameID, notifyMessage);
+    }
+
+    private void makeMoveCommand(UserGameCommand command, Connection conn, String username) throws Exception {
+
     }
 
     @Override
