@@ -10,19 +10,12 @@ import dataaccess.GameDAO;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
-import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
 import websocket.commands.UserMakeMoveCommand;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadGameMessage;
-import websocket.messages.ServerMessage;
 import websocket.messages.ServerNotificationMessage;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static websocket.messages.ServerMessage.ServerMessageType.*;
 
 /**
  * Handles the opening, communication, and closing of a websocket connection. See the WebSocketHandler in PetShop,
@@ -42,12 +35,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         this.gameDAO = gameDAO;
     }
 
-    public WebSocketHandler(AuthDAO authDAO, GameDAO gameDAO, ConnectionManager connectionManager) {
-        this.wsConnections = connectionManager;
-        this.authDAO = authDAO;
-        this.gameDAO = gameDAO;
-    }
-
     @Override
     public void handleConnect(@NotNull WsConnectContext ctx) throws Exception {
         ctx.enableAutomaticPings();
@@ -60,7 +47,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         Connection conn = new Connection(ctx.session);
-        
+
         try {
             AuthData authData = authDAO.getAuth(command.getAuthToken());
             if (authData == null) {
@@ -134,13 +121,33 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         GameData gameData = gameDAO.getGame(gameID);
+        ChessGame.TeamColor currentTeam;
+        ChessGame.TeamColor opposingTeam;
+        String opposingTeamName;
+        if (username.equals(gameData.whiteUsername())) {
+            currentTeam = ChessGame.TeamColor.WHITE;
+            opposingTeam = ChessGame.TeamColor.BLACK;
+            opposingTeamName = gameData.blackUsername();
+        } else {
+            currentTeam = ChessGame.TeamColor.BLACK;
+            opposingTeam = ChessGame.TeamColor.WHITE;
+            opposingTeamName = gameData.whiteUsername();
+        }
+
         ChessGame game = gameData.game();
         ChessPosition startPosition = command.getMove().getStartPosition();
         ChessPosition endPosition = command.getMove().getEndPosition();
         ChessPiece piece = game.getBoard().getPiece(startPosition);
 
+        // ensure it is our move
+        if (currentTeam != game.getTeamTurn()) {
+            throw new WrongTurnException("Error: It is not your turn!");
+        }
+
         // verify move.
         game.makeMove(command.getMove());
+        // Set next turn team.
+        game.setTeamTurn(opposingTeam);
         // If all is well (and it should be if we reach this code), update database.
         GameData updatedGame = new GameData(
                 gameData.gameID(),
@@ -162,6 +169,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 getChessNotation(endPosition) + ".";
         String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
         wsConnections.notify(username, gameID, notifyMessage);
+
+        // Determine if opposing team is in check or not.
+        if (game.isInCheck(opposingTeam)) {
+            message = opposingTeamName + " (" + opposingTeam + ") is in check.";
+            // we must be in check to be in checkmate.
+            if (game.isInCheckmate(opposingTeam)) {
+                message = opposingTeamName + " (" + opposingTeam + ") is in checkmate.";
+            }
+            notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
+            wsConnections.notifyAll(gameID, notifyMessage);
+        } else if (game.isInStalemate(opposingTeam)) {
+            message = opposingTeamName + " (" + opposingTeam + ") is in a stalemate.";
+            notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
+            wsConnections.notifyAll(gameID, notifyMessage);
+        }
 
     }
 
