@@ -3,14 +3,14 @@ package websocket.messages;
 // See MasteryLS Phase 6
 public class ServerErrorMessage extends ServerMessage {
 
-    private final String message;
+    private final String errorMessage;
 
-    public ServerErrorMessage(String message) {
+    public ServerErrorMessage(String errorMessage) {
         super(ServerMessageType.ERROR);
-        this.message = message;
+        this.errorMessage = errorMessage;
     }
 
-    public String getMessage() {
-        return message;
+    public String getErrorMessage() {
+        return errorMessage;
     }
 }

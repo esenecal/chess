@@ -10,6 +10,7 @@ import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerMessage;
 import websocket.messages.ServerNotificationMessage;
@@ -58,11 +59,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         AuthData authData = authDAO.getAuth(command.getAuthToken());
         // Add the connection. If the user is already connected, this is redundant. See PetShop WebSocketHandler
         Connection conn = new Connection(ctx.session);
+        // provide a dummy gameID just to get the connection added.
+        wsConnections.addConn(conn, -1);
 
         // Check the command type. Depending on the command, call a specific command.
         switch (command.getCommandType()) {
             case CONNECT:
-                connectCommand(command, conn, authData.username());
+                try {
+                    connectCommand(command, conn, authData.username());
+                } catch (Exception ex) {
+                    String errorMessage = new Gson().toJson(new ServerErrorMessage(ex.getMessage()));
+                    wsConnections.notify(conn, errorMessage);
+                }
                 break;
             case MAKE_MOVE:
                 ctx.send("\"MAKE_MOVE\"");
@@ -88,9 +96,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // update the gameID. We are now connected to a game.
         wsConnections.addConn(conn, gameID);
         GameData gameData = gameDAO.getGame(gameID);
-        String load_message = new Gson().toJson(new ServerLoadGameMessage(gameData.game()));
+
+        if (gameData == null) {
+            throw new DataAccessException("Error: invalid gameID.");
+        }
+
+        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(gameData.game()));
         // Send load game to message to root client.
-        wsConnections.notify(conn, load_message);
+        wsConnections.notify(conn, loadMessage);
 
         // send a notification message to all the clients in game, both players and observers.
         String message;
@@ -101,8 +114,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             message = username + " has joined the game as black.";
         }
 
-        String notify_message = new Gson().toJson(new ServerNotificationMessage(message));
-        wsConnections.notify(conn, gameID, notify_message);
+        String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
+        wsConnections.notify(conn, gameID, notifyMessage);
     }
 
     @Override

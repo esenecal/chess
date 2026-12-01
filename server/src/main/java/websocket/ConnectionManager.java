@@ -1,7 +1,6 @@
 package websocket;
 
 import java.io.IOException;
-import java.util.Collection;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -17,6 +16,7 @@ public class ConnectionManager {
 
     public void addConn(Connection conn, Integer gameID) {
         this.connectionMap.put(conn, gameID);
+        System.out.println();
     }
 
     public void removeConn(Connection conn) {
