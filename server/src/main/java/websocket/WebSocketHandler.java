@@ -1,6 +1,8 @@
 package websocket;
 
 import chess.ChessGame;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
@@ -63,7 +65,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // Add the connection. If the user is already connected, this is redundant. See PetShop WebSocketHandler
         Connection conn = new Connection(ctx.session);
         // provide a dummy gameID just to get the connection added.
-        wsConnections.addConn(conn, -1);
+        wsConnections.addConn(conn, command.getGameID());
 
         // Check the command type. Depending on the command, call a specific command.
         try {
@@ -98,7 +100,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // get game data
         int gameID = command.getGameID();
         // update the gameID. We are now connected to a game.
-        wsConnections.addConn(conn, gameID);
         GameData gameData = gameDAO.getGame(gameID);
 
         if (gameData == null) {
@@ -131,6 +132,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         GameData gameData = gameDAO.getGame(gameID);
         ChessGame game = gameData.game();
+        ChessPosition startPosition = command.getMove().getStartPosition();
+        ChessPosition endPosition = command.getMove().getEndPosition();
+        ChessPiece piece = game.getBoard().getPiece(startPosition);
 
         // verify move.
         game.makeMove(command.getMove());
@@ -146,8 +150,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         // load game message for client.
         String loadMessage = new Gson().toJson(new ServerLoadGameMessage(game));
-        // Send load game to message to root client.
-        wsConnections.notify(conn, loadMessage);
+        // Send load game to all clients.
+        wsConnections.notifyAll(gameID, loadMessage);
+
+        // notify all others connected
+        String message = username + " has moved " + piece + " " +
+                getChessNotation(startPosition) + " to " +
+                getChessNotation(endPosition) + ".";
+        String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
+        wsConnections.notify(conn, gameID, notifyMessage);
 
     }
 
@@ -155,5 +166,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     public void handleClose(@NotNull WsCloseContext ctx) throws Exception {
         wsConnections.removeConn(new Connection(ctx.session));
         System.out.println("WebSocket Closed");
+    }
+
+    /**
+     * Convert chess coordinates into chess notation.
+     * <a href="https://en.wikipedia.org/wiki/Algebraic_notation_(chess)">...</a>
+     */
+    private String getChessNotation(ChessPosition position) {
+        char[] letters = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'};
+        char col = letters[position.getColumn() - 1];
+        // https://stackoverflow.com/questions/5071040/java-convert-integer-to-string
+        String row = String.valueOf(position.getRow());
+        return col + row;
     }
 }
