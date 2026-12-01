@@ -2,11 +2,21 @@ package websocket;
 
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
+import dataaccess.DataAccessException;
+import dataaccess.GameDAO;
 import io.javalin.websocket.*;
 import model.AuthData;
+import model.GameData;
+import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerMessage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static websocket.messages.ServerMessage.ServerMessageType.*;
 
 /**
  * Handles the opening, communication, and closing of a websocket connection. See the WebSocketHandler in PetShop,
@@ -16,17 +26,20 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private final ConnectionManager wsConnections;
     private final AuthDAO authDAO;
+    private final GameDAO gameDAO;
 
     // See petshop WebSocketHandler. We have a ConnectionManager to hold all the connections.
-    public WebSocketHandler(AuthDAO authDAO) {
+    public WebSocketHandler(AuthDAO authDAO, GameDAO gameDAO) {
         // if no connection manager is provided, initialize our own.
         this.wsConnections = new ConnectionManager();
         this.authDAO = authDAO;
+        this.gameDAO = gameDAO;
     }
 
-    public WebSocketHandler(AuthDAO authDAO, ConnectionManager connectionManager) {
+    public WebSocketHandler(AuthDAO authDAO, GameDAO gameDAO, ConnectionManager connectionManager) {
         this.wsConnections = connectionManager;
         this.authDAO = authDAO;
+        this.gameDAO = gameDAO;
     }
 
     @Override
@@ -37,8 +50,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleMessage(@NotNull WsMessageContext ctx) throws Exception {
-        // We are initializing it with null just to start, so that it stops throwing an error.
-        ServerMessage message = new ServerMessage(null);
         // The server receives a message from the client, which would be JSON message in the format of UserGameCommand
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
 
@@ -50,7 +61,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // Check the command type. Depending on the command, call a specific command.
         switch (command.getCommandType()) {
             case CONNECT:
-                message = connectCommand(command);
+                connectCommand(command, ctx.session, authData.username());
                 break;
             case MAKE_MOVE:
                 ctx.send("\"MAKE_MOVE\"");
@@ -62,23 +73,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 ctx.send("\"RESIGN\"");
                 break;
             default:
-                // for now, just create a random message.
-                message = new ServerMessage(null);
                 break;
         }
-        // serialize to JSON and send back.
-        var messageJson = new Gson().toJson(message);
-        ctx.send(messageJson);
     }
 
     /**
      * Create a websocket connection for a player/observer
      */
-    private ServerMessage connectCommand(UserGameCommand command) {
+    private void connectCommand(UserGameCommand command, Session session, String username) throws Exception {
         // send back a loadgame message. See Game Play Sequence Diagram, MasteryLS Phase 6.
-        // send load game to root client.
+        // get game data
+        int gameID = command.getGameID();
+        GameData gameData = gameDAO.getGame(gameID);
+        String load_message = new Gson().toJson(new ServerLoadGameMessage(LOAD_GAME, gameData.game()));
+        // Send load game to message to root client.
+        wsConnections.notify(new Connection(session), load_message);
         // send a notification message to all the clients in game, both players and observers.
-        return new ServerMessage(null);
+        var notifyList = new ArrayList<String>(List.of(gameData.whiteUsername(), gameData.blackUsername()));
+        // remove the current player.
+        notifyList.remove(username);
+        String notify_message = new Gson().toJson(new )
+        wsConnections.notify(notifyList, );
     }
 
     @Override

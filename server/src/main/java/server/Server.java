@@ -37,7 +37,7 @@ public class Server {
             System.out.println(ex.getMessage());
         }
 
-        this.wsHandler = new WebSocketHandler(authDAO);
+        this.wsHandler = new WebSocketHandler(authDAO, gameDAO);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .delete("/db", this::clearDB)

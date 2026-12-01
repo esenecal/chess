@@ -48,6 +48,13 @@ public class ConnectionManager {
         }
     }
 
+    public void notify(Connection conn, String message) throws IOException {
+        // verify the connection exists.
+        if (connectionMap.get(conn) != null) {
+            conn.send(message);
+        }
+    }
+
     /**
      * Notify a group of users represented as a collection.
      */
