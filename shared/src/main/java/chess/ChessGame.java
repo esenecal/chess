@@ -12,11 +12,13 @@ public class ChessGame {
 
     private TeamColor currentPlayer;
     private ChessBoard gameBoard;
+    private boolean gameOver;
 
     public ChessGame() {
         this.currentPlayer = TeamColor.WHITE;       // set current player to white at game start.
         this.gameBoard = new ChessBoard();
         this.gameBoard.resetBoard();                // Place board in starting configuration.
+        this.gameOver = false;
     }
 
     /**
@@ -33,6 +35,14 @@ public class ChessGame {
      */
     public void setTeamTurn(TeamColor team) {
         this.currentPlayer = team;
+    }
+
+    public boolean getGameOver() {
+        return gameOver;
+    }
+    
+    public void setGameOver(boolean gameOver) {
+        this.gameOver = gameOver;
     }
 
     /**

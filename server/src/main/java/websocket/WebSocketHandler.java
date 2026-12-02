@@ -71,7 +71,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     ctx.send("\"LEAVE\"");
                     break;
                 case RESIGN:
-                    ctx.send("\"RESIGN\"");
+                    resignCommand(command, conn, username);
                     break;
                 default:
                     break;
@@ -185,6 +185,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             wsConnections.notifyAll(gameID, notifyMessage);
         }
 
+    }
+
+    private void resignCommand(UserGameCommand command, Connection conn, String username) throws Exception {
+        int gameID = command.getGameID();
+        if (!wsConnections.verifyGame(conn, gameID)) {
+            throw new Exception("Error: User is attempting to resign from a game they are not connected to.");
+        }
+
+        GameData gameData = gameDAO.getGame(gameID);
     }
 
     @Override
