@@ -1,4 +1,4 @@
-package websocket;
+package websocket.exceptions;
 
 public class WrongTurnException extends RuntimeException {
     public WrongTurnException(String message) {

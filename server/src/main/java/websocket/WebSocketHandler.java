@@ -13,6 +13,8 @@ import model.GameData;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.UserGameCommand;
 import websocket.commands.UserMakeMoveCommand;
+import websocket.exceptions.InvalidCommandException;
+import websocket.exceptions.WrongTurnException;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerNotificationMessage;
@@ -117,10 +119,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // get the game. Verify that we have the right one.
         int gameID = command.getGameID();
         if (!wsConnections.verifyGame(conn, gameID)) {
-            throw new Exception("Error: User is attempting to move in a game they are not connected to.");
+            throw new InvalidCommandException("Error: User is attempting to move in a game they are not connected to.");
         }
 
         GameData gameData = gameDAO.getGame(gameID);
+
+        if (gameData.game().getGameOver()) {
+            throw new Exception("Error: Game is over.");
+        }
+
         ChessGame.TeamColor currentTeam;
         ChessGame.TeamColor opposingTeam;
         String opposingTeamName;
@@ -190,10 +197,26 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void resignCommand(UserGameCommand command, Connection conn, String username) throws Exception {
         int gameID = command.getGameID();
         if (!wsConnections.verifyGame(conn, gameID)) {
-            throw new Exception("Error: User is attempting to resign from a game they are not connected to.");
+            throw new InvalidCommandException("Error: User is attempting to " +
+                    "resign from a game they are not connected to.");
         }
 
         GameData gameData = gameDAO.getGame(gameID);
+        // to resign, we must verify that this person is a) a player and b) the game is in session.
+        if (!username.equals(gameData.whiteUsername()) && !username.equals(gameData.blackUsername())) {
+            throw new InvalidCommandException("Error: you are not playing the game.");
+        }
+        if (gameData.game().getGameOver()) {
+            throw new InvalidCommandException("Error: the game is over.");
+        }
+        // set game as over.
+        gameData.game().setGameOver(true);
+        // update in server
+        gameDAO.updateGame(gameData);
+        // notify all clients.
+        String message = username + " has resigned the game.";
+        String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
+        wsConnections.notifyAll(gameID, notifyMessage);
     }
 
     @Override
