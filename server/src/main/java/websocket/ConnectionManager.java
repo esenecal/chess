@@ -30,6 +30,7 @@ public class ConnectionManager {
 
     public void removeConn(Connection conn) {
         gameMap.remove(conn);
+        // remove all other associated connections
         for (String username : usernameMap.keySet()) {
             if (usernameMap.get(username) == conn) {
                 usernameMap.remove(username);

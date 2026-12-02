@@ -70,7 +70,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     makeMoveCommand(moveCommand, conn, username);
                     break;
                 case LEAVE:
-                    ctx.send("\"LEAVE\"");
+                    leaveCommand(command, conn, username);
                     break;
                 case RESIGN:
                     resignCommand(command, conn, username);
@@ -135,10 +135,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             currentTeam = ChessGame.TeamColor.WHITE;
             opposingTeam = ChessGame.TeamColor.BLACK;
             opposingTeamName = gameData.blackUsername();
-        } else {
+        } else if (username.equals(gameData.blackUsername())) {
             currentTeam = ChessGame.TeamColor.BLACK;
             opposingTeam = ChessGame.TeamColor.WHITE;
             opposingTeamName = gameData.whiteUsername();
+        } else {
+            throw new InvalidCommandException("Error: you are not playing and thus cannot make a move.");
         }
 
         ChessGame game = gameData.game();
@@ -215,6 +217,44 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         gameDAO.updateGame(gameData);
         // notify all clients.
         String message = username + " has resigned the game.";
+        String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
+        wsConnections.notifyAll(gameID, notifyMessage);
+    }
+
+    private void leaveCommand(UserGameCommand command, Connection conn, String username) throws Exception {
+        // update game to remove client from game.
+        // if they are playing, remove them from the game. If they are observing, remove their connection.
+        int gameID = command.getGameID();
+        if (!wsConnections.verifyGame(conn, gameID)) {
+            throw new InvalidCommandException("Error: User is attempting to " +
+                    "leave a game they are not connected to.");
+        }
+        GameData gameData = gameDAO.getGame(gameID);
+
+        GameData updatedGame;
+        if (username.equals(gameData.whiteUsername())) {
+            updatedGame = new GameData(
+                    gameData.gameID(),
+                    null,
+                    gameData.blackUsername(),
+                    gameData.gameName(),
+                    gameData.game()
+            );
+            gameDAO.updateGame(updatedGame);
+        } else if (username.equals(gameData.blackUsername())) {
+            updatedGame = new GameData(
+                    gameData.gameID(),
+                    gameData.whiteUsername(),
+                    null,
+                    gameData.gameName(),
+                    gameData.game()
+            );
+            gameDAO.updateGame(updatedGame);
+        }
+        // no matter who it is, remove their connection.
+        wsConnections.removeConn(conn);
+        // notify all clients. We can send it to all clients as the current client has been removed.
+        String message = username + " has left the game.";
         String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
         wsConnections.notifyAll(gameID, notifyMessage);
     }
