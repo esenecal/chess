@@ -1,14 +1,13 @@
 package client;
 
-import chess.ChessBoard;
 import chess.ChessGame;
+import client.exceptions.BadRequestException;
 import model.GameData;
 import model.GameMetaData;
 import ui.ClientView;
 
 import java.util.Collection;
 import java.util.InputMismatchException;
-import java.util.Locale;
 import java.util.Scanner;
 
 import static ui.EscapeSequences.*;

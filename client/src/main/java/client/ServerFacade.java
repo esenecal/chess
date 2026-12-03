@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import client.exceptions.*;
 import com.google.gson.Gson;
 import model.AuthData;
 import model.GameMetaData;

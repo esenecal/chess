@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import client.exceptions.*;
 import model.AuthData;
 import model.GameMetaData;
 import org.junit.jupiter.api.*;

@@ -1,14 +1,13 @@
 package client;
 
 import chess.ChessGame;
+import client.exceptions.InvalidAuthException;
 import model.AuthData;
 import model.GameMetaData;
 import records.LoginData;
 import records.RegisterData;
 
 import java.util.Collection;
-
-import static ui.ClientView.*;
 
 public class ClientLogic {
 
