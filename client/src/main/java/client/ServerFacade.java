@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessGame;
 import client.exceptions.*;
+import client.websocket.WebSocketCommunicator;
 import com.google.gson.Gson;
 import model.AuthData;
 import model.GameMetaData;
@@ -34,6 +35,7 @@ public class ServerFacade {
 
     // URL string for making requests.
     private static String urlString;
+    private final WebSocketCommunicator wsComm;
 
     /**
      * Initialize a facade
@@ -41,10 +43,11 @@ public class ServerFacade {
      * @param host Host name
      * @param port port number
      */
-    public ServerFacade(String host, int port) {
+    public ServerFacade(String host, int port, WebSocketCommunicator wsComm) {
         // on initialization,
         urlString = String.format(Locale.getDefault(), "http://%s:%d", host, port);
 //        System.out.println("Initialized Client ServerFacade at url " + urlString + ", port " + port);
+        this.wsComm = wsComm;
     }
 
     /**
@@ -176,7 +179,7 @@ public class ServerFacade {
         if (statusCode >= 200 && statusCode < 300) {
             // successful added
             // open a websocket communication.
-            
+
             return;
         } else if (statusCode == 400) {
             throw new BadRequestException("The data submitted was nonexistent or otherwise invalid, or the " +

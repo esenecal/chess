@@ -19,7 +19,8 @@ public class ClientLogic {
     // The auth data, or whether someone is logged in.
     // kept here, because the specific authToken is not a concern to the repl.
     private AuthData authData;
-    private WebSocketCommunicator wsComm;
+    private final WebSocketCommunicator wsComm;
+    private final ServerFacade facade;
 
     public ClientLogic() throws Exception {
         this.host = "localhost";
@@ -27,6 +28,7 @@ public class ClientLogic {
         // initialize with null so that we can't use it until defined.
         this.authData = null;
         this.wsComm = new WebSocketCommunicator(host, port);
+        this.facade = new ServerFacade(host, port, wsComm);
     }
 
     /**
@@ -39,7 +41,7 @@ public class ClientLogic {
      */
     public void register(String username, String password, String email) throws Exception {
         RegisterData data = new RegisterData(username, password, email);
-        authData = new ServerFacade(host, port).registerUser(data);
+        authData = facade.registerUser(data);
     }
 
     /**
@@ -50,11 +52,10 @@ public class ClientLogic {
      */
     public void login(String username, String password) throws Exception {
         LoginData loginData = new LoginData(username, password);
-        authData = new ServerFacade(host, port).loginUser(loginData);
+        authData = facade.loginUser(loginData);
     }
 
     public void logout() throws Exception {
-        ServerFacade facade = new ServerFacade(host, port);
         checkAuthNotNull();
         facade.logoutUser(authData.authToken());
         // clear authData
@@ -63,7 +64,7 @@ public class ClientLogic {
 
     public int createGame(String gameName) throws Exception {
         checkAuthNotNull();
-        return new ServerFacade(host, port).createGame(gameName, authData.authToken());
+        return facade.createGame(gameName, authData.authToken());
     }
 
     public String joinGame(int gameID, String team) throws Exception {
@@ -76,14 +77,12 @@ public class ClientLogic {
         } else {
             teamColor = ChessGame.TeamColor.BLACK;
         }
-        ServerFacade facade = new ServerFacade(host, port);
         facade.playGame(teamColor, gameID, authData.authToken());
         return authData.username();
     }
 
     public Collection<GameMetaData> listGames() throws Exception {
         checkAuthNotNull();
-        ServerFacade facade = new ServerFacade(host, port);
         return facade.listGames(authData.authToken());
     }
 
