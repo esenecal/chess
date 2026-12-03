@@ -31,7 +31,13 @@ public class ClientREPL {
      */
     // See MasteryLS Phase 5
     public void run() {
-        clientLogic = new ClientLogic();
+
+        try {
+            clientLogic = new ClientLogic();
+        } catch (Exception ex) {
+            displayText("Error: issue connecting with server.", true);
+        }
+
         state = LOGGED_OUT;     // start logged out.
         // clear screen.
         System.out.print(ERASE_SCREEN);

@@ -9,13 +9,13 @@ import java.net.URI;
 /**
  * Used by the server facade. Handles websocket communications.
  */
-public class WebsocketCommunicator {
+public class WebSocketCommunicator {
 
     // the websocket session in question.
     private final WebSocketContainer ws;
     private final Session session;
 
-    public WebsocketCommunicator(String host, int port) throws Exception {
+    public WebSocketCommunicator(String host, int port) throws Exception {
         // See MasteryLS WebSocket
         // create websocket URL
         URI uri = new URI("ws://" + host + ":" + port + "/ws");

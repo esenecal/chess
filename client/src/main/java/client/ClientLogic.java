@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessGame;
 import client.exceptions.InvalidAuthException;
+import client.websocket.WebSocketCommunicator;
 import model.AuthData;
 import model.GameMetaData;
 import records.LoginData;
@@ -18,12 +19,14 @@ public class ClientLogic {
     // The auth data, or whether someone is logged in.
     // kept here, because the specific authToken is not a concern to the repl.
     private AuthData authData;
+    private WebSocketCommunicator wsComm;
 
-    public ClientLogic() {
+    public ClientLogic() throws Exception {
         this.host = "localhost";
         this.port = 8080;
         // initialize with null so that we can't use it until defined.
         this.authData = null;
+        this.wsComm = new WebSocketCommunicator(host, port);
     }
 
     /**
