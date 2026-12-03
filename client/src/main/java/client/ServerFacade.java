@@ -174,7 +174,9 @@ public class ServerFacade {
 
         int statusCode = response.statusCode();
         if (statusCode >= 200 && statusCode < 300) {
-            // successful add; don't do anything.
+            // successful added
+            // open a websocket communication.
+            
             return;
         } else if (statusCode == 400) {
             throw new BadRequestException("The data submitted was nonexistent or otherwise invalid, or the " +
