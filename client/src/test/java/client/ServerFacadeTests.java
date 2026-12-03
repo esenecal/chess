@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessGame;
 import client.exceptions.*;
+import client.websocket.WebSocketCommunicator;
 import model.AuthData;
 import model.GameMetaData;
 import org.junit.jupiter.api.*;
@@ -39,7 +40,13 @@ public class ServerFacadeTests {
         var port = server.run(0);
         System.out.println("Started test HTTP server on " + port);
         // start the facade, communicating with the server over the correct port.
-        facade = new ServerFacade("localhost", port);
+        WebSocketCommunicator wsComm = null;
+        try {
+            wsComm = new WebSocketCommunicator("localhost", port);
+        } catch (Exception e) {
+            fail("Error with websocket");
+        }
+        facade = new ServerFacade("localhost", port, wsComm);
         facade.clearData();
     }
 
