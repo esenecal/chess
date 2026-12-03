@@ -1,8 +1,15 @@
 package client.websocket;
 
+import chess.ChessGame;
+import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.UserGameCommand;
+import websocket.messages.ServerMessage;
+import websocket.messages.ServerNotificationMessage;
 
 import java.net.URI;
+
+import static ui.ClientView.displayText;
 
 /**
  * Used by the server facade. Handles websocket communications.
@@ -19,9 +26,25 @@ public class WebSocketCommunicator extends Endpoint {
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
         // connect the existing session to the ws connection.
         this.session = container.connectToServer(this, uri);
+        // See petshop, WebSocketFacade as well as MasteryLS WebSocket
+        this.session.addMessageHandler(String.class, this::handleMessage);
     }
 
-    public void connectCommand() {
+    private void handleMessage(String msg) {
+        // Deserialize message into a server message.
+        ServerMessage serverMessage = new Gson().fromJson(msg, ServerMessage.class);
+        if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
+            var m = new Gson().fromJson(msg, ServerNotificationMessage.class);
+            displayText(m.getMessage(), true);
+        }
+    }
+
+    public void connectCommand(int gameID, String authToken) throws Exception {
+        // send a connect command.
+        UserGameCommand ugc = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
+        // serialize into json.
+        String msg = new Gson().toJson(ugc);
+        this.session.getBasicRemote().sendText(msg);
     }
 
     public void leaveCommand() {

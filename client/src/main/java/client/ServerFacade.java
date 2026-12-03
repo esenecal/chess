@@ -180,7 +180,7 @@ public class ServerFacade {
         if (statusCode >= 200 && statusCode < 300) {
             // successful added
             // open a websocket communication.
-
+            wsComm.connectCommand(gameID, authToken);
             return;
         } else if (statusCode == 400) {
             throw new BadRequestException("The data submitted was nonexistent or otherwise invalid, or the " +
