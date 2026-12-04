@@ -47,6 +47,16 @@ public class ClientView {
                             """,
                     true
             );
+        } else if (state == ClientState.IN_GAME) {
+            displayText("""
+                    Commands:
+                    redraw - redraw the chess board.
+                    legal - highlight the legal moves for a piece.
+                    make move - make a move. Algebraic notation (e4) is used.
+                    help - display valid commands.
+                    leave - leave the game.
+                    resign - resign and end the game, thus locking it.
+                    """, true);
         } else {
             displayText("""
                             Commands:

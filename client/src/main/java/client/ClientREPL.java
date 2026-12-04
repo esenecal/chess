@@ -8,6 +8,7 @@ import ui.ClientView;
 
 import java.util.Collection;
 import java.util.InputMismatchException;
+import java.util.Locale;
 import java.util.Scanner;
 
 import static ui.EscapeSequences.*;
@@ -50,6 +51,7 @@ public class ClientREPL {
         // See Phase 5 REPL loop example in Phase 5 Architectural Patterns, MasteryLS
         while (!state.equals(QUIT)) {
             // READ
+            System.out.flush();
             displayText(state + " > ", false);
             String input = scanInput(scan);
 
@@ -57,6 +59,8 @@ public class ClientREPL {
             // depending on if we are logged out or logged in.
             if (state.equals(LOGGED_OUT)) {
                 loggedOutEval(input, scan);
+            } else if (state.equals(IN_GAME)) {
+                inGameEval(input, scan);
             } else {
                 loggedInEval(input, scan);
             }
@@ -96,6 +100,14 @@ public class ClientREPL {
                 break;
         }
 
+    }
+
+    private void inGameEval(String input, Scanner scan) {
+        // We are in a game.
+        switch (input.toLowerCase()) {
+            case "help":
+                displayHelp(state);
+        }
     }
 
     private void quitCommand() {
@@ -279,8 +291,8 @@ public class ClientREPL {
             displayError("Please enter WHITE or BLACK. Exiting to menu.");
             return;
         }
-        String joinUsername = clientLogic.joinGame(gameID, team);
-        displayText("Joined game " + gameID + " as the " + team + " team.", true);
+        state = IN_GAME;
+        clientLogic.joinGame(gameID, team);
     }
 
     private void listCommand() throws Exception {
