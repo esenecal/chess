@@ -148,7 +148,7 @@ public class ClientREPL {
     private void resign() {
         try {
             clientLogic.resignGame();
-            state = LOGGED_IN;
+            // state is not updated because resigning does not make you leave.
         } catch (Exception ex) {
             displayError(ex.getMessage());
         }
