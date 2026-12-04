@@ -106,6 +106,7 @@ public class ClientView {
         } else if (teamColor == ChessGame.TeamColor.BLACK) {
             renderBlackBoard(game);
         }
+        System.out.println();
     }
 
     private static void renderWhiteBoard(ChessGame game) {
@@ -136,7 +137,7 @@ public class ClientView {
                     COLUMN_LABEL[x] + EscapeSequences.ALMOST_EMPTY, false);
         }
         displayText(EscapeSequences.SET_BG_COLOR_BLACK + "   ", false);
-        displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, true);
+        displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
     }
 
     private static void renderBlackBoard(ChessGame game) {
@@ -168,7 +169,7 @@ public class ClientView {
                     COLUMN_LABEL[x] + EscapeSequences.ALMOST_EMPTY, false);
         }
         displayText(EscapeSequences.SET_BG_COLOR_BLACK + "   ", false);
-        displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, true);
+        displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
     }
 
     private static void printSquare(ChessBoard board, int y, int x) {

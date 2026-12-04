@@ -291,8 +291,8 @@ public class ClientREPL {
             displayError("Please enter WHITE or BLACK. Exiting to menu.");
             return;
         }
-        state = IN_GAME;
         clientLogic.joinGame(gameID, team);
+        state = IN_GAME;
     }
 
     private void listCommand() throws Exception {
