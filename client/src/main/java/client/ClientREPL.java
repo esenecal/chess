@@ -107,6 +107,19 @@ public class ClientREPL {
         switch (input.toLowerCase()) {
             case "help":
                 displayHelp(state);
+                break;
+            case "redraw":
+                break;
+            case "leave":
+                break;
+            case "move":
+                break;
+            case "resign":
+                break;
+            case "legal":
+                break;
+            default:
+                break;
         }
     }
 
