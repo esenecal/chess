@@ -312,9 +312,8 @@ public class ClientREPL {
         // will be fully implemented in phase 6.
         displayText("Enter Game ID: ", false);
         int gameID = scanIntInput(scan);
-        GameData gameData = getGame(gameID);
-        String observeUsername = clientLogic.observeGame(gameID);
-        ClientView.renderBoard(gameData, observeUsername);
+        clientLogic.observeGame(gameID);
+        state = IN_GAME;
     }
 
     private void joinCommand(Scanner scan) throws Exception {

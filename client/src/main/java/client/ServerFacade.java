@@ -210,6 +210,10 @@ public class ServerFacade {
         wsComm.resignCommand(gameID, authToken);
     }
 
+    public void observeGame(int gameID, String authToken) throws Exception {
+        wsComm.connectCommand(gameID, authToken);
+    }
+
     // implement observe game.
 
     /**

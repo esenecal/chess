@@ -99,15 +99,9 @@ public class ClientLogic {
 
     // leave -- set currentGame to null;
 
-    /**
-     * Will be implemented in phase 6.
-     *
-     * @return username.
-     * @throws Exception
-     */
-    public String observeGame(int gameID) throws Exception {
+    public void observeGame(int gameID) throws Exception {
         checkAuthNotNull();
-        return authData.username();
+        facade.observeGame(gameID, authData.authToken());
     }
 
     // called on a websocket load_game. Gives an updated copy of the game.
@@ -118,10 +112,16 @@ public class ClientLogic {
 
     public void leaveGame() throws Exception {
         checkCurrentGameNotNull();
+        checkAuthNotNull();
         facade.leaveGame(currentGame.gameID(), authData.authToken());
         // set game data to null
         currentGame = null;
         currentTeam = null;
+    }
+
+    public void displayLegalMoves() throws Exception {
+        checkCurrentGameNotNull();
+        // code for displaying legal moves.
     }
 
     public GameData getCurrentGame() {
