@@ -45,7 +45,9 @@ public class WebSocketCommunicator extends Endpoint {
         }
         if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
             var m = new Gson().fromJson(msg, ServerLoadGameMessage.class);
-
+            // pass the game up to the logic layer.
+            facade.getLogic().retrieveGameData(m.getGame(), m.getTeam());
+            // display it.
             loadGame(m.getGame().game(), m.getTeam());
         }
         if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {

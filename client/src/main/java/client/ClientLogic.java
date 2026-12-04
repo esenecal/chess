@@ -2,7 +2,7 @@ package client;
 
 import chess.ChessGame;
 import client.exceptions.InvalidAuthException;
-import client.websocket.WebSocketCommunicator;
+import client.exceptions.NonExistentGameException;
 import model.AuthData;
 import model.GameData;
 import model.GameMetaData;
@@ -18,6 +18,8 @@ public class ClientLogic {
     private final int port;
     // the current game the client is in.
     private GameData currentGame;
+    // null if they are just viewing.
+    private ChessGame.TeamColor currentTeam;
 
     // The auth data, or whether someone is logged in.
     // kept here, because the specific authToken is not a concern to the repl.
@@ -31,6 +33,7 @@ public class ClientLogic {
         this.authData = null;
         this.facade = new ServerFacade(host, port, this);
         this.currentGame = null;
+        this.currentTeam = null;
     }
 
     /**
@@ -79,7 +82,7 @@ public class ClientLogic {
         } else {
             teamColor = ChessGame.TeamColor.BLACK;
         }
-        currentGame = facade.playGame(teamColor, gameID, authData.authToken());
+        facade.playGame(teamColor, gameID, authData.authToken());
     }
 
     public Collection<GameMetaData> listGames() throws Exception {
@@ -88,11 +91,6 @@ public class ClientLogic {
     }
 
     // leave -- set currentGame to null;
-
-    public void redraw() {
-        // get the user's username.
-        String user = authData.username();
-    }
 
     /**
      * Will be implemented in phase 6.
@@ -103,6 +101,24 @@ public class ClientLogic {
     public String observeGame(int gameID) throws Exception {
         checkAuthNotNull();
         return authData.username();
+    }
+
+    // called on a websocket load_game. Gives an updated copy of the game.
+    public void retrieveGameData(GameData data, ChessGame.TeamColor team) {
+        currentGame = data;
+        currentTeam = team;
+    }
+
+    public GameData getCurrentGame() {
+        return currentGame;
+    }
+
+    public AuthData getAuthData() {
+        return authData;
+    }
+
+    public ChessGame.TeamColor getCurrentTeam() {
+        return currentTeam;
     }
 
     // for checking.

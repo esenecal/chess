@@ -109,7 +109,7 @@ public class ClientREPL {
                 displayHelp(state);
                 break;
             case "redraw":
-                clientLogic.redraw();
+                redraw();
                 break;
             case "leave":
                 break;
@@ -122,6 +122,15 @@ public class ClientREPL {
             default:
                 break;
         }
+    }
+
+    private void redraw() {
+        GameData currentGame = clientLogic.getCurrentGame();
+        ChessGame.TeamColor currentTeam = clientLogic.getCurrentTeam();
+        if (currentGame == null) {
+            displayError("Error: you are attempting to redraw a game you are not playing in or observing.");
+        }
+        loadGame(clientLogic.getCurrentGame().game(), clientLogic.getCurrentTeam());
     }
 
     private void quitCommand() {

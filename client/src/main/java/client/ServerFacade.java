@@ -51,7 +51,12 @@ public class ServerFacade {
         urlString = String.format(Locale.getDefault(), "http://%s:%d", host, port);
 //        System.out.println("Initialized Client ServerFacade at url " + urlString + ", port " + port);
         this.logic = logic;
+        // We create the wsComm here and pass in the server facade object so that it can communicate with it.
         this.wsComm = new WebSocketCommunicator(host, port, this);
+    }
+
+    public ClientLogic getLogic() {
+        return logic;
     }
 
     /**

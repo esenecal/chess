@@ -100,11 +100,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         String message;
         ChessGame.TeamColor team;
-        // the person connecting will not be an observer
-        if (gameData.whiteUsername().equals(username)) {
+        if (gameData.whiteUsername() != null && gameData.whiteUsername().equals(username)) {
             message = username + " has joined the game as white.";
             team = ChessGame.TeamColor.WHITE;   // set team for comms to client.
-        } else if (gameData.blackUsername().equals(username)) {
+        } else if (gameData.blackUsername() != null && gameData.blackUsername().equals(username)) {
             message = username + " has joined the game as black.";
             team = ChessGame.TeamColor.BLACK;
         } else {
