@@ -4,12 +4,13 @@ import chess.ChessGame;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerMessage;
 import websocket.messages.ServerNotificationMessage;
 
 import java.net.URI;
 
-import static ui.ClientView.displayText;
+import static ui.ClientView.*;
 
 /**
  * Used by the server facade. Handles websocket communications.
@@ -36,6 +37,10 @@ public class WebSocketCommunicator extends Endpoint {
         if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
             var m = new Gson().fromJson(msg, ServerNotificationMessage.class);
             displayText(m.getMessage(), true);
+        }
+        if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
+            var m = new Gson().fromJson(msg, ServerLoadGameMessage.class);
+            loadGame(m.getGame().game(), m.getTeam());
         }
     }
 

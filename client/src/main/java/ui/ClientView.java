@@ -8,6 +8,8 @@ import client.ClientState;
 import model.GameData;
 import model.GameMetaData;
 
+import static ui.EscapeSequences.ERASE_SCREEN;
+
 /**
  * Functions for actually displaying various things. Set text to null and newline to true to just
  * display a newline.
@@ -83,6 +85,16 @@ public class ClientView {
         } else {
             // if we are observing, we see the white team view of the board.
             renderWhiteBoard(game.game());
+        }
+    }
+
+    public static void loadGame(ChessGame game, ChessGame.TeamColor teamColor) {
+        System.out.println();
+        // print board
+        if (teamColor == ChessGame.TeamColor.WHITE || teamColor == null) {
+            renderWhiteBoard(game);
+        } else if (teamColor == ChessGame.TeamColor.BLACK) {
+            renderBlackBoard(game);
         }
     }
 

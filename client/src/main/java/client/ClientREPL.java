@@ -281,9 +281,6 @@ public class ClientREPL {
         }
         String joinUsername = clientLogic.joinGame(gameID, team);
         displayText("Joined game " + gameID + " as the " + team + " team.", true);
-        // render board. For now, this just renders a blank board.
-        GameData game = getGame(gameID);
-        renderBoard(game, joinUsername);
     }
 
     private void listCommand() throws Exception {
