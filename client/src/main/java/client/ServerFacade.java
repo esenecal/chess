@@ -202,6 +202,10 @@ public class ServerFacade {
         }
     }
 
+    public void leaveGame(int gameID, String authToken) throws Exception {
+        wsComm.leaveCommand(gameID, authToken);
+    }
+
     // implement observe game.
 
     /**

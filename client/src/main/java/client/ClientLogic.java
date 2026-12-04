@@ -109,6 +109,13 @@ public class ClientLogic {
         currentTeam = team;
     }
 
+    public void leaveGame() throws Exception {
+        facade.leaveGame(currentGame.gameID(), authData.authToken());
+        // set game data to null
+        currentGame = null;
+        currentTeam = null;
+    }
+
     public GameData getCurrentGame() {
         return currentGame;
     }

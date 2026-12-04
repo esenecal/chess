@@ -64,8 +64,10 @@ public class WebSocketCommunicator extends Endpoint {
         this.session.getBasicRemote().sendText(msg);
     }
 
-    public void leaveCommand() {
-
+    public void leaveCommand(int gameID, String authToken) throws Exception {
+        UserGameCommand ugc = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+        String msg = new Gson().toJson(ugc);
+        this.session.getBasicRemote().sendText(msg);
     }
 
     public void moveCommand() {

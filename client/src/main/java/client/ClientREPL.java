@@ -112,6 +112,7 @@ public class ClientREPL {
                 redraw();
                 break;
             case "leave":
+                leave();
                 break;
             case "move":
                 break;
@@ -131,6 +132,15 @@ public class ClientREPL {
             displayError("Error: you are attempting to redraw a game you are not playing in or observing.");
         }
         loadGame(clientLogic.getCurrentGame().game(), clientLogic.getCurrentTeam());
+    }
+
+    private void leave() {
+        try {
+            clientLogic.leaveGame();
+            state = LOGGED_IN;
+        } catch (Exception e) {
+            displayError("Error: Issue leaving game.");
+        }
     }
 
     private void quitCommand() {
