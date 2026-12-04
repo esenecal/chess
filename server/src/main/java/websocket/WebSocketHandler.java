@@ -98,7 +98,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             throw new DataAccessException("Error: invalid gameID.");
         }
 
-        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(gameData.game()));
+        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(gameData));
         // Send load game to message to root client.
         wsConnections.notify(username, loadMessage);
 
@@ -168,7 +168,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         gameDAO.updateGame(updatedGame);
 
         // load game message for client.
-        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(game));
+        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(updatedGame));
         // Send load game to all clients.
         wsConnections.notifyAll(gameID, loadMessage);
 
