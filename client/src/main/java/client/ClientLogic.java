@@ -90,6 +90,13 @@ public class ClientLogic {
         return facade.listGames(authData.authToken());
     }
 
+    public void resignGame() throws Exception {
+        checkCurrentGameNotNull();
+        facade.resignGame(currentGame.gameID(), authData.authToken());
+        currentGame = null;
+        currentTeam = null;
+    }
+
     // leave -- set currentGame to null;
 
     /**
@@ -110,6 +117,7 @@ public class ClientLogic {
     }
 
     public void leaveGame() throws Exception {
+        checkCurrentGameNotNull();
         facade.leaveGame(currentGame.gameID(), authData.authToken());
         // set game data to null
         currentGame = null;
@@ -132,6 +140,12 @@ public class ClientLogic {
     private void checkAuthNotNull() throws Exception {
         if (authData == null) {
             throw new InvalidAuthException("You are not logged in or otherwise have an invalid authentication");
+        }
+    }
+
+    private void checkCurrentGameNotNull() throws Exception {
+        if (currentGame == null) {
+            throw new NonExistentGameException("Error: this game does not exist.");
         }
     }
 }

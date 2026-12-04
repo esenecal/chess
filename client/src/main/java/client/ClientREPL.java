@@ -117,6 +117,7 @@ public class ClientREPL {
             case "move":
                 break;
             case "resign":
+                resign();
                 break;
             case "legal":
                 break;
@@ -138,8 +139,18 @@ public class ClientREPL {
         try {
             clientLogic.leaveGame();
             state = LOGGED_IN;
-        } catch (Exception e) {
-            displayError("Error: Issue leaving game.");
+        } catch (Exception ex) {
+            displayError(ex.getMessage());
+        }
+    }
+
+    // ensure that after you resign, you cannot make moves.
+    private void resign() {
+        try {
+            clientLogic.resignGame();
+            state = LOGGED_IN;
+        } catch (Exception ex) {
+            displayError(ex.getMessage());
         }
     }
 
