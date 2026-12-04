@@ -98,18 +98,26 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             throw new DataAccessException("Error: invalid gameID.");
         }
 
-        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(gameData));
+        String message;
+        ChessGame.TeamColor team;
+        // the person connecting will not be an observer
+        if (gameData.whiteUsername().equals(username)) {
+            message = username + " has joined the game as white.";
+            team = ChessGame.TeamColor.WHITE;   // set team for comms to client.
+        } else if (gameData.blackUsername().equals(username)) {
+            message = username + " has joined the game as black.";
+            team = ChessGame.TeamColor.BLACK;
+        } else {
+            message = username + " has joined the game as an observer";
+            team = null;
+        }
+
+
+        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(gameData, team));
         // Send load game to message to root client.
         wsConnections.notify(username, loadMessage);
 
         // send a notification message to all the clients in game, both players and observers.
-        String message;
-        if (gameData.whiteUsername().equals(username)) {
-            message = username + " has joined the game as white.";
-            // add the opposite team player
-        } else {
-            message = username + " has joined the game as black.";
-        }
 
         String notifyMessage = new Gson().toJson(new ServerNotificationMessage(message));
         wsConnections.notify(username, gameID, notifyMessage);
@@ -168,7 +176,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         gameDAO.updateGame(updatedGame);
 
         // load game message for client.
-        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(updatedGame));
+        String loadMessage = new Gson().toJson(new ServerLoadGameMessage(updatedGame, currentTeam));
         // Send load game to all clients.
         wsConnections.notifyAll(gameID, loadMessage);
 
