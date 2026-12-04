@@ -4,6 +4,7 @@ import chess.ChessGame;
 import client.exceptions.InvalidAuthException;
 import client.websocket.WebSocketCommunicator;
 import model.AuthData;
+import model.GameData;
 import model.GameMetaData;
 import records.LoginData;
 import records.RegisterData;
@@ -15,11 +16,12 @@ public class ClientLogic {
     // server connection information
     private final String host;
     private final int port;
+    // the current game the client is in.
+    private GameData currentGame;
 
     // The auth data, or whether someone is logged in.
     // kept here, because the specific authToken is not a concern to the repl.
     private AuthData authData;
-    private final WebSocketCommunicator wsComm;
     private final ServerFacade facade;
 
     public ClientLogic() throws Exception {
@@ -27,8 +29,8 @@ public class ClientLogic {
         this.port = 8080;
         // initialize with null so that we can't use it until defined.
         this.authData = null;
-        this.wsComm = new WebSocketCommunicator(host, port);
-        this.facade = new ServerFacade(host, port, wsComm);
+        this.facade = new ServerFacade(host, port, this);
+        this.currentGame = null;
     }
 
     /**
@@ -77,12 +79,19 @@ public class ClientLogic {
         } else {
             teamColor = ChessGame.TeamColor.BLACK;
         }
-        facade.playGame(teamColor, gameID, authData.authToken());
+        currentGame = facade.playGame(teamColor, gameID, authData.authToken());
     }
 
     public Collection<GameMetaData> listGames() throws Exception {
         checkAuthNotNull();
         return facade.listGames(authData.authToken());
+    }
+
+    // leave -- set currentGame to null;
+
+    public void redraw() {
+        // get the user's username.
+        String user = authData.username();
     }
 
     /**

@@ -109,6 +109,7 @@ public class ClientREPL {
                 displayHelp(state);
                 break;
             case "redraw":
+                clientLogic.redraw();
                 break;
             case "leave":
                 break;

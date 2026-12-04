@@ -5,6 +5,7 @@ import client.exceptions.*;
 import client.websocket.WebSocketCommunicator;
 import com.google.gson.Gson;
 import model.AuthData;
+import model.GameData;
 import model.GameMetaData;
 import records.*;
 
@@ -37,6 +38,7 @@ public class ServerFacade {
 
     // URL string for making requests.
     private static String urlString;
+    private final ClientLogic logic;
 
     /**
      * Initialize a facade
@@ -44,11 +46,12 @@ public class ServerFacade {
      * @param host Host name
      * @param port port number
      */
-    public ServerFacade(String host, int port, WebSocketCommunicator wsComm) {
+    public ServerFacade(String host, int port, ClientLogic logic) throws Exception {
         // on initialization,
         urlString = String.format(Locale.getDefault(), "http://%s:%d", host, port);
 //        System.out.println("Initialized Client ServerFacade at url " + urlString + ", port " + port);
-        this.wsComm = wsComm;
+        this.logic = logic;
+        this.wsComm = new WebSocketCommunicator(host, port, this);
     }
 
     /**
@@ -181,7 +184,6 @@ public class ServerFacade {
             // successful added
             // open a websocket communication.
             wsComm.connectCommand(gameID, authToken);
-            return;
         } else if (statusCode == 400) {
             throw new BadRequestException("The data submitted was nonexistent or otherwise invalid, or the " +
                     "requested game does not exist.");

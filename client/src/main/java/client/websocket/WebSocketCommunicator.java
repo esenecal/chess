@@ -1,8 +1,10 @@
 package client.websocket;
 
 import chess.ChessGame;
+import client.ServerFacade;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import model.GameData;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadGameMessage;
@@ -20,8 +22,9 @@ public class WebSocketCommunicator extends Endpoint {
 
     // the websocket session in question.
     private final Session session;
+    private final ServerFacade facade;
 
-    public WebSocketCommunicator(String host, int port) throws Exception {
+    public WebSocketCommunicator(String host, int port, ServerFacade facade) throws Exception {
         // See MasteryLS WebSocket, pet shop
         // create websocket URL
         URI uri = new URI("ws://" + host + ":" + port + "/ws");
@@ -30,6 +33,7 @@ public class WebSocketCommunicator extends Endpoint {
         this.session = container.connectToServer(this, uri);
         // See petshop, WebSocketFacade as well as MasteryLS WebSocket
         this.session.addMessageHandler(String.class, this::handleMessage);
+        this.facade = facade;
     }
 
     private void handleMessage(String msg) {
@@ -41,6 +45,7 @@ public class WebSocketCommunicator extends Endpoint {
         }
         if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
             var m = new Gson().fromJson(msg, ServerLoadGameMessage.class);
+
             loadGame(m.getGame().game(), m.getTeam());
         }
         if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
