@@ -11,6 +11,7 @@ import model.GameData;
 import model.GameMetaData;
 import records.LoginData;
 import records.RegisterData;
+import records.LegalMoves;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -138,7 +139,7 @@ public class ClientLogic {
         facade.observeGame(gameID, authData.authToken());
     }
 
-    public Collection<ChessPosition> legalMove(String position) throws Exception {
+    public LegalMoves legalMoves(String position) throws Exception {
         checkAuthNotNull();
         checkCurrentGameNotNull();
 
@@ -156,7 +157,8 @@ public class ClientLogic {
             validPositions.add(move.getEndPosition());
         }
 
-        return validPositions;
+        // return LegalMoves object.
+        return new LegalMoves(pos, validPositions);
     }
 
     // called on a websocket load_game. Gives an updated copy of the game.

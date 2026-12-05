@@ -1,10 +1,10 @@
 package client;
 
 import chess.ChessGame;
-import chess.ChessPosition;
 import exceptions.BadRequestException;
 import model.GameData;
 import model.GameMetaData;
+import records.LegalMoves;
 
 import java.util.Collection;
 import java.util.InputMismatchException;
@@ -135,7 +135,7 @@ public class ClientREPL {
                 legal(scan);
                 break;
             default:
-                displayError("Please enter a valid command. Type help for valid commands.");
+                // if they enter anything else, we just don't do anything.
                 break;
         }
     }
@@ -166,7 +166,9 @@ public class ClientREPL {
             String position = input.toLowerCase().trim();
 
             // Get all the valid end positions.
-            Collection<ChessPosition> validPositions = clientLogic.legalMove(position);
+            LegalMoves legalMoves = clientLogic.legalMoves(position);
+            // render the board.
+            legalMoves(clientLogic.getCurrentGame().game(), clientLogic.getCurrentTeam(), legalMoves);
         } catch (Exception ex) {
             displayError(ex.getMessage());
         }
