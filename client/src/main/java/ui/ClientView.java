@@ -8,6 +8,8 @@ import client.ClientState;
 import model.GameData;
 import model.GameMetaData;
 
+import java.util.Collection;
+
 import static ui.EscapeSequences.ERASE_SCREEN;
 
 /**
@@ -92,31 +94,40 @@ public class ClientView {
                 " | " + whiteUsername + " | " + blackUsername;
     }
 
-    public static void renderBoard(GameData game, String username) {
-        if (username.equals(game.blackUsername())) {
-            renderBlackBoard(game.game());
-        } else {
-            // if we are observing, we see the white team view of the board.
-            renderWhiteBoard(game.game());
-        }
-    }
-
     public static void loadGame(ChessGame game, ChessGame.TeamColor teamColor) {
         System.out.println();
         // print board
         if (teamColor == ChessGame.TeamColor.WHITE || teamColor == null) {
-            renderWhiteBoard(game);
+            renderWhiteBoard(game, null);
         } else if (teamColor == ChessGame.TeamColor.BLACK) {
-            renderBlackBoard(game);
+            renderBlackBoard(game, null);
         }
         System.out.println();
     }
 
-    private static void renderWhiteBoard(ChessGame game) {
+    public static void legalMoves(ChessGame game, ChessGame.TeamColor teamColor,
+                                  Collection<ChessPosition> legalPositions) {
+        // same code as the legal moves, just now we pass in the legal positions.
+        if (teamColor == ChessGame.TeamColor.WHITE || teamColor == null) {
+            renderWhiteBoard(game, legalPositions);
+        } else if (teamColor == ChessGame.TeamColor.BLACK) {
+            renderBlackBoard(game, legalPositions);
+        }
+        System.out.println();
+    }
+
+    /**
+     * Code for rendering a board from the POV of the white team.
+     *
+     * @param game       the chess game.
+     * @param validMoves null if we just want to render the board normally.
+     */
+    private static void renderWhiteBoard(ChessGame game, Collection<ChessPosition> validMoves) {
         // iterate through the board.
         ChessBoard board = game.getBoard();
         displayText(EscapeSequences.RESET_TEXT_COLOR, false);
         displayText(EscapeSequences.RESET_BG_COLOR, false);
+
         // start at top.
         displayText(EscapeSequences.SET_BG_COLOR_BLACK + "   ", false);
         for (int x = 0; x < 8; x++) {
@@ -125,11 +136,21 @@ public class ClientView {
         }
         displayText(EscapeSequences.SET_BG_COLOR_BLACK + "   ", false);
         displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, true);
+
+        // the actual rendering of the board.
         for (int y = 8; y > 0; y--) {
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
             for (int x = 1; x < 9; x++) {
-                printSquare(board, y, x);
+                // if this is a valid move call and this position is in the validMoves collection, print it a
+                // fun color.
+                if (validMoves != null && validMoves.contains(new ChessPosition(y, x))) {
+                    printSquare(board, y, x, true);
+                } else {
+                    // otherwise, we just print normally.
+                    printSquare(board, y, x, false);
+                }
             }
+            //
             displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
             displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, true);
@@ -143,7 +164,7 @@ public class ClientView {
         displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
     }
 
-    private static void renderBlackBoard(ChessGame game) {
+    private static void renderBlackBoard(ChessGame game, Collection<ChessPosition> validMoves) {
         // iterate through the board.
         ChessBoard board = game.getBoard();
         displayText(EscapeSequences.RESET_TEXT_COLOR, false);
@@ -160,7 +181,12 @@ public class ClientView {
         for (int y = 1; y < 9; y++) {
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
             for (int x = 8; x > 0; x--) {
-                printSquare(board, y, x);
+                if (validMoves != null && validMoves.contains(new ChessPosition(y, x))) {
+                    printSquare(board, y, x, true);
+                } else {
+                    // otherwise, we just print normally.
+                    printSquare(board, y, x, false);
+                }
             }
             displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
@@ -175,11 +201,17 @@ public class ClientView {
         displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
     }
 
-    private static void printSquare(ChessBoard board, int y, int x) {
+    private static void printSquare(ChessBoard board, int y, int x, boolean validMove) {
         ChessPiece piece = board.getPiece(new ChessPosition(y, x));
         String pieceIcon = getPieceIcon(piece);
-        if ((y % 2 == 1 && x % 2 == 1) || (y % 2 == 0 && x % 2 == 0)) {
+
+        if (validMove) {
+            // if it is a validMove, then we render it in blue.
+            pieceIcon = EscapeSequences.SET_BG_COLOR_BLUE + pieceIcon;
+        } else if ((y % 2 == 1 && x % 2 == 1) || (y % 2 == 0 && x % 2 == 0)) {
+            // determine if it is a black square to be rendered
             pieceIcon = EscapeSequences.SET_BG_COLOR_DARK_GREY + pieceIcon;
+            // otherwise, it is a white square.
         } else {
             pieceIcon = EscapeSequences.SET_BG_COLOR_LIGHT_GREY + pieceIcon;
         }
