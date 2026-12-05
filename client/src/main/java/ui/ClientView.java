@@ -52,7 +52,8 @@ public class ClientView {
                     Commands:
                     redraw - redraw the chess board.
                     legal - highlight the legal moves for a piece.
-                    move - make a move. Algebraic notation (e4) is used.
+                    move - make a move. A prompt will appear. Enter your move in algebraic notation, <start position>
+                    <end position>. If a promotion is possible, add the type the piece is promoting to. Ex: e47 e8 queen
                     help - display valid commands.
                     leave - leave the game.
                     resign - resign and end the game, thus locking it.

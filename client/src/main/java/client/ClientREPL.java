@@ -115,6 +115,19 @@ public class ClientREPL {
                 leave();
                 break;
             case "move":
+                displayText("Enter move: ", false);
+                String moveString = scanInput(scan);
+                // used from petshop.
+                String[] moves = moveString.trim().split("\\s+");
+                if (moves.length != 2 && moves.length != 3) {
+                    displayError("Please enter two squares and an optional promotion.");
+                } else {
+                    try {
+                        clientLogic.makeMove(moves);
+                    } catch (Exception ex) {
+                        displayError(ex.getMessage());
+                    }
+                }
                 break;
             case "resign":
                 resign();

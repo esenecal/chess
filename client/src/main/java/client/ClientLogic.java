@@ -1,6 +1,10 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPiece.PieceType;
+import chess.ChessPosition;
 import client.exceptions.InvalidAuthException;
 import client.exceptions.NonExistentGameException;
 import model.AuthData;
@@ -90,6 +94,33 @@ public class ClientLogic {
         return facade.listGames(authData.authToken());
     }
 
+    public void makeMove(String[] moves) throws Exception {
+        // https://www.geeksforgeeks.org/java/convert-a-string-to-character-array-in-java/
+
+        // extract and check positions.
+        int startPositionX = rowCharToInt(moves[0].toCharArray()[0]);
+        int startPositionY = colCharToInt(moves[0].toCharArray()[1]);
+        ChessPosition startPosition = new ChessPosition(startPositionY, startPositionX);
+
+        int endPositionX = rowCharToInt(moves[1].toCharArray()[0]);
+        int endPositionY = colCharToInt(moves[1].toCharArray()[1]);
+        ChessPosition endPosition = new ChessPosition(endPositionY, endPositionX);
+
+        PieceType promotionPiece;
+        if (moves.length == 3) {
+            // we have a promotion!
+            promotionPiece = convertStringPromotionPiece(moves[2]);
+        } else {
+            // no promotion
+            promotionPiece = null;
+        }
+
+        // construct a chess move.
+        ChessMove move = new ChessMove(startPosition, endPosition, promotionPiece);
+
+        // send it to the server facade.
+    }
+
     public void resignGame() throws Exception {
         checkCurrentGameNotNull();
         facade.resignGame(currentGame.gameID(), authData.authToken());
@@ -146,6 +177,58 @@ public class ClientLogic {
     private void checkCurrentGameNotNull() throws Exception {
         if (currentGame == null) {
             throw new NonExistentGameException("Error: this game does not exist.");
+        }
+    }
+
+    private int rowCharToInt(char row) throws IllegalArgumentException {
+        // https://stackoverflow.com/questions/9213883/in-java-what-is-idiomatically-most-similar-to- ...
+        // raising-a-python-valueerror
+        // IntelliJ very kindly switched this to an enhanced switch statement.
+        return switch (row) {
+            case 'a' -> 1;
+            case 'b' -> 2;
+            case 'c' -> 3;
+            case 'd' -> 4;
+            case 'e' -> 5;
+            case 'f' -> 6;
+            case 'g' -> 7;
+            case 'h' -> 8;
+            default -> throw new IllegalArgumentException("Error: algebraic notation required.");
+        };
+    }
+
+    private int colCharToInt(char col) throws IllegalArgumentException {
+        // https://stackoverflow.com/questions/3661413/how-to-cast-an-object-to-an-int
+        int colInt;
+        try {
+            colInt = Integer.valueOf(col);
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Error: algebraic notation required.");
+        }
+        // verify we have a valid colInt value.
+        if (colInt > 8 || colInt < 1) {
+            throw new IllegalArgumentException("Error: algebraic notation required.");
+        }
+        return colInt;
+    }
+
+    private PieceType convertStringPromotionPiece(String piece) throws IllegalArgumentException {
+        switch (piece) {
+            case "rook" -> {
+                return PieceType.ROOK;
+            }
+            case "knight" -> {
+                return PieceType.KNIGHT;
+            }
+            case "bishop" -> {
+                return PieceType.BISHOP;
+            }
+            case "queen" -> {
+                return PieceType.QUEEN;
+            }
+            default -> {
+                throw new IllegalArgumentException("Error: Enter a valid promotion (rook, knight, bishop, queen).");
+            }
         }
     }
 }
