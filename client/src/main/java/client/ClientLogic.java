@@ -12,6 +12,7 @@ import model.GameMetaData;
 import records.LoginData;
 import records.RegisterData;
 
+import java.util.ArrayList;
 import java.util.Collection;
 
 public class ClientLogic {
@@ -137,6 +138,27 @@ public class ClientLogic {
         facade.observeGame(gameID, authData.authToken());
     }
 
+    public Collection<ChessPosition> legalMove(String position) throws Exception {
+        checkAuthNotNull();
+        checkCurrentGameNotNull();
+
+        // get the piece.
+        int x = rowCharToInt(position.toCharArray()[0]);
+        int y = colCharToInt(position.toCharArray()[1]);
+        ChessPosition pos = new ChessPosition(y, x);
+
+        // get legal moves for that position
+        ChessGame game = currentGame.game();
+        Collection<ChessMove> moves = game.validMoves(pos);
+        // iterate over all the moves and get the end move. That gives us the squares that must be highlighted.
+        ArrayList<ChessPosition> validPositions = new ArrayList<>();
+        for (ChessMove move : moves) {
+            validPositions.add(move.getEndPosition());
+        }
+
+        return validPositions;
+    }
+
     // called on a websocket load_game. Gives an updated copy of the game.
     public void retrieveGameData(GameData data, ChessGame.TeamColor team) {
         currentGame = data;
@@ -150,11 +172,6 @@ public class ClientLogic {
         // set game data to null
         currentGame = null;
         currentTeam = null;
-    }
-
-    public void displayLegalMoves() throws Exception {
-        checkCurrentGameNotNull();
-        // code for displaying legal moves.
     }
 
     public GameData getCurrentGame() {

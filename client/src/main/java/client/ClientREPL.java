@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessPosition;
 import exceptions.BadRequestException;
 import model.GameData;
 import model.GameMetaData;
@@ -131,8 +132,10 @@ public class ClientREPL {
                 resign();
                 break;
             case "legal":
+                legal(scan);
                 break;
             default:
+                displayError("Please enter a valid command. Type help for valid commands.");
                 break;
         }
     }
@@ -150,6 +153,20 @@ public class ClientREPL {
         try {
             clientLogic.leaveGame();
             state = LOGGED_IN;
+        } catch (Exception ex) {
+            displayError(ex.getMessage());
+        }
+    }
+
+    private void legal(Scanner scan) {
+        try {
+            displayText("Enter position: ", false);
+            String input = scanInput(scan);
+            // get just the position.
+            String position = input.toLowerCase().trim();
+
+            // Get all the valid end positions.
+            Collection<ChessPosition> validPositions = clientLogic.legalMove(position);
         } catch (Exception ex) {
             displayError(ex.getMessage());
         }

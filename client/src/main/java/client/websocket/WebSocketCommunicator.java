@@ -88,6 +88,5 @@ public class WebSocketCommunicator extends Endpoint {
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {
         // see masteryLS Websocket.
-
     }
 }
