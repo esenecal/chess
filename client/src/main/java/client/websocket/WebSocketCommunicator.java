@@ -1,11 +1,13 @@
 package client.websocket;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import client.ServerFacade;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.GameData;
 import websocket.commands.UserGameCommand;
+import websocket.commands.UserMakeMoveCommand;
 import websocket.messages.ServerErrorMessage;
 import websocket.messages.ServerLoadGameMessage;
 import websocket.messages.ServerMessage;
@@ -70,8 +72,11 @@ public class WebSocketCommunicator extends Endpoint {
         this.session.getBasicRemote().sendText(msg);
     }
 
-    public void moveCommand() {
-
+    public void moveCommand(int gameID, String authToken, ChessMove move) throws Exception {
+        // serialize.
+        UserMakeMoveCommand ugc = new UserMakeMoveCommand(authToken, gameID, move);
+        String msg = new Gson().toJson(ugc);
+        this.session.getBasicRemote().sendText(msg);
     }
 
     public void resignCommand(int gameID, String authToken) throws Exception {

@@ -96,6 +96,8 @@ public class ClientLogic {
 
     public void makeMove(String[] moves) throws Exception {
         // https://www.geeksforgeeks.org/java/convert-a-string-to-character-array-in-java/
+        checkAuthNotNull();
+        checkCurrentGameNotNull();
 
         // extract and check positions.
         int startPositionX = rowCharToInt(moves[0].toCharArray()[0]);
@@ -119,6 +121,7 @@ public class ClientLogic {
         ChessMove move = new ChessMove(startPosition, endPosition, promotionPiece);
 
         // send it to the server facade.
+        facade.makeMove(currentGame.gameID(), authData.authToken(), move);
     }
 
     public void resignGame() throws Exception {
@@ -199,17 +202,17 @@ public class ClientLogic {
 
     private int colCharToInt(char col) throws IllegalArgumentException {
         // https://stackoverflow.com/questions/3661413/how-to-cast-an-object-to-an-int
-        int colInt;
-        try {
-            colInt = Integer.valueOf(col);
-        } catch (Exception ex) {
-            throw new IllegalArgumentException("Error: algebraic notation required.");
-        }
-        // verify we have a valid colInt value.
-        if (colInt > 8 || colInt < 1) {
-            throw new IllegalArgumentException("Error: algebraic notation required.");
-        }
-        return colInt;
+        return switch (col) {
+            case '1' -> 1;
+            case '2' -> 2;
+            case '3' -> 3;
+            case '4' -> 4;
+            case '5' -> 5;
+            case '6' -> 6;
+            case '7' -> 7;
+            case '8' -> 8;
+            default -> throw new IllegalArgumentException("Error: algebraic notation required.");
+        };
     }
 
     private PieceType convertStringPromotionPiece(String piece) throws IllegalArgumentException {

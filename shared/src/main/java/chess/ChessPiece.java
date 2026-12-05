@@ -454,6 +454,6 @@ public class ChessPiece {
     // Created by intelliJ as per assignment directions, then edited.
     @Override
     public String toString() {
-        return String.format("{%s,%s}", pieceColor, type);
+        return String.format("%s %s", pieceColor, type);
     }
 }

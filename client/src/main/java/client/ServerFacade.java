@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import client.exceptions.*;
 import client.websocket.WebSocketCommunicator;
 import com.google.gson.Gson;
@@ -212,6 +213,10 @@ public class ServerFacade {
 
     public void observeGame(int gameID, String authToken) throws Exception {
         wsComm.connectCommand(gameID, authToken);
+    }
+
+    public void makeMove(int gameID, String authToken, ChessMove move) throws Exception {
+        wsComm.moveCommand(gameID, authToken, move);
     }
 
     // implement observe game.
