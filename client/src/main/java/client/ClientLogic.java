@@ -2,11 +2,10 @@ package client;
 
 import chess.ChessGame;
 import chess.ChessMove;
-import chess.ChessPiece;
 import chess.ChessPiece.PieceType;
 import chess.ChessPosition;
-import client.exceptions.InvalidAuthException;
-import client.exceptions.NonExistentGameException;
+import exceptions.InvalidAuthException;
+import exceptions.NonExistentGameException;
 import model.AuthData;
 import model.GameData;
 import model.GameMetaData;

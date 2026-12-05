@@ -2,11 +2,10 @@ package client;
 
 import chess.ChessGame;
 import chess.ChessMove;
-import client.exceptions.*;
 import client.websocket.WebSocketCommunicator;
 import com.google.gson.Gson;
+import exceptions.*;
 import model.AuthData;
-import model.GameData;
 import model.GameMetaData;
 import records.*;
 
@@ -15,7 +14,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.WebSocket;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;

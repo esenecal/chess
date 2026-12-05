@@ -1,4 +1,4 @@
-package client.exceptions;
+package exceptions;
 
 public class ClearErrorException extends RuntimeException {
     public ClearErrorException(String message) {

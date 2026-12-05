@@ -1,4 +1,4 @@
-package client.exceptions;
+package exceptions;
 
 public class UsernameTakenException extends RuntimeException {
     public UsernameTakenException(String message) {

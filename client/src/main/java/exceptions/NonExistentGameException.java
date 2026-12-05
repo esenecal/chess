@@ -1,4 +1,4 @@
-package client.exceptions;
+package exceptions;
 
 public class NonExistentGameException extends RuntimeException {
     public NonExistentGameException(String message) {

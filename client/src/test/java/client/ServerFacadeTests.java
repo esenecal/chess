@@ -1,8 +1,8 @@
 package client;
 
 import chess.ChessGame;
-import client.exceptions.*;
 import client.websocket.WebSocketCommunicator;
+import exceptions.*;
 import model.AuthData;
 import model.GameMetaData;
 import org.junit.jupiter.api.*;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  Thus, if these make the connection and do not throw any errors, then we can be assured that everything was
  executed as needed.
 
- We do not have a way to query the server directly to get everyting we need; for example, no get User data endpoint
+ We do not have a way to query the server directly to get everything we need; for example, no get User data endpoint
  exists. So, we need to be confident that the server does everything correctly, because its internals are encapsulated.
  */
 
@@ -42,11 +42,10 @@ public class ServerFacadeTests {
         // start the facade, communicating with the server over the correct port.
         WebSocketCommunicator wsComm = null;
         try {
-            wsComm = new WebSocketCommunicator("localhost", port);
-        } catch (Exception e) {
-            fail("Error with websocket");
+            facade = new ServerFacade("localhost", port, new ClientLogic());
+        } catch (Exception ex) {
+            fail(ex.getMessage());
         }
-        facade = new ServerFacade("localhost", port, wsComm);
         facade.clearData();
     }
 
