@@ -15,6 +15,7 @@ import records.LegalMoves;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Locale;
 
 public class ClientLogic {
 
@@ -87,6 +88,7 @@ public class ClientLogic {
         } else {
             teamColor = ChessGame.TeamColor.BLACK;
         }
+        currentTeam = teamColor;
         facade.playGame(teamColor, gameID, authData.authToken());
     }
 
@@ -101,6 +103,10 @@ public class ClientLogic {
         checkCurrentGameNotNull();
 
         // extract and check positions.
+        if (moves[0].length() != 2 || moves[1].length() != 2) {
+            // Check that we have the proper length for our algebraic notation.
+            throw new IllegalArgumentException("Error: algebraic notation required.");
+        }
         int startPositionX = rowCharToInt(moves[0].toCharArray()[0]);
         int startPositionY = colCharToInt(moves[0].toCharArray()[1]);
         ChessPosition startPosition = new ChessPosition(startPositionY, startPositionX);
@@ -128,8 +134,6 @@ public class ClientLogic {
     public void resignGame() throws Exception {
         checkCurrentGameNotNull();
         facade.resignGame(currentGame.gameID(), authData.authToken());
-        currentGame = null;
-        currentTeam = null;
     }
 
     // leave -- set currentGame to null;
@@ -144,6 +148,10 @@ public class ClientLogic {
         checkCurrentGameNotNull();
 
         // get the piece.
+        // if we do not have 2 characters in our array, throw exception.
+        if (position.length() != 2) {
+            throw new IllegalArgumentException("Error: algebraic notation required.");
+        }
         int x = rowCharToInt(position.toCharArray()[0]);
         int y = colCharToInt(position.toCharArray()[1]);
         ChessPosition pos = new ChessPosition(y, x);
@@ -161,10 +169,10 @@ public class ClientLogic {
         return new LegalMoves(pos, validPositions);
     }
 
-    // called on a websocket load_game. Gives an updated copy of the game.
-    public void retrieveGameData(GameData data, ChessGame.TeamColor team) {
+    // called on a websocket load_game. Gives an updated copy of the game. We do not get team data, because
+    // that is already saved on creation.
+    public void retrieveGameData(GameData data) {
         currentGame = data;
-        currentTeam = team;
     }
 
     public void leaveGame() throws Exception {

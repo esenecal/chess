@@ -215,7 +215,6 @@ public class ClientView {
 
         if (validMove) {
             // if it is a validMove, then we render it in shades of green.
-            pieceIcon = EscapeSequences.SET_BG_COLOR_BLUE + pieceIcon;
 
             if (isBlack) {
                 // determine if it is a black square to be rendered
