@@ -121,7 +121,7 @@ public class ClientView {
      * Code for rendering a board from the POV of the white team.
      *
      * @param game       the chess game.
-     * @param validMoves null if we just want to render the board normally.
+     * @param legalMoves null if we just want to render the board normally.
      */
     private static void renderWhiteBoard(ChessGame game, LegalMoves legalMoves) {
         // iterate through the board.
@@ -142,16 +142,7 @@ public class ClientView {
         for (int y = 8; y > 0; y--) {
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
             for (int x = 1; x < 9; x++) {
-                // if this is a valid move call and this position is in the validMoves collection, print it a
-                // fun color.
-                if (legalMoves != null && legalMoves.validPositions().contains(new ChessPosition(y, x))) {
-                    printSquare(board, y, x, true);
-                } else if (legalMoves != null && legalMoves.startPosition().equals(new ChessPosition(y, x))) {
-                    printStartSquare(board, y, x);
-                } else {
-                    // otherwise, we just print normally.
-                    printSquare(board, y, x, false);
-                }
+                printSquareHandler(board, y, x, legalMoves);
             }
             //
             displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
@@ -184,14 +175,7 @@ public class ClientView {
         for (int y = 1; y < 9; y++) {
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
             for (int x = 8; x > 0; x--) {
-                if (legalMoves != null && legalMoves.validPositions().contains(new ChessPosition(y, x))) {
-                    printSquare(board, y, x, true);
-                } else if (legalMoves != null && legalMoves.startPosition().equals(new ChessPosition(y, x))) {
-                    printStartSquare(board, y, x);
-                } else {
-                    // otherwise, we just print normally.
-                    printSquare(board, y, x, false);
-                }
+                printSquareHandler(board, y, x, legalMoves);
             }
             displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
             displayText(EscapeSequences.SET_BG_COLOR_BLACK + " " + y + " ", false);
@@ -204,6 +188,19 @@ public class ClientView {
         }
         displayText(EscapeSequences.SET_BG_COLOR_BLACK + "   ", false);
         displayText(EscapeSequences.RESET_TEXT_COLOR + EscapeSequences.RESET_BG_COLOR, false);
+    }
+
+    private static void printSquareHandler(ChessBoard board, int y, int x, LegalMoves legalMoves) {
+        // if this is a valid move call and this position is in the validMoves collection, print it a
+        // fun color.
+        if (legalMoves != null && legalMoves.validPositions().contains(new ChessPosition(y, x))) {
+            printSquare(board, y, x, true);
+        } else if (legalMoves != null && legalMoves.startPosition().equals(new ChessPosition(y, x))) {
+            printStartSquare(board, y, x);
+        } else {
+            // otherwise, we just print normally.
+            printSquare(board, y, x, false);
+        }
     }
 
     private static void printSquare(ChessBoard board, int y, int x, boolean validMove) {
