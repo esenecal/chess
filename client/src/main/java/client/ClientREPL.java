@@ -129,7 +129,7 @@ public class ClientREPL {
                 }
                 break;
             case "resign":
-                resign();
+                resign(scan);
                 break;
             case "legal":
                 legal(scan);
@@ -175,9 +175,16 @@ public class ClientREPL {
     }
 
     // ensure that after you resign, you cannot make moves.
-    private void resign() {
+    private void resign(Scanner scan) {
         try {
-            clientLogic.resignGame();
+            // ensure that the user wants to resign.
+            displayText("Are you sure you want to resign? y/n: ", false);
+            String input = scanInput(scan).toLowerCase().strip();
+            if (input.equals("y")) {
+                clientLogic.resignGame();
+            } else {
+                displayText("Game not resigned.", true);
+            }
             // state is not updated because resigning does not make you leave.
         } catch (Exception ex) {
             displayError(ex.getMessage());
