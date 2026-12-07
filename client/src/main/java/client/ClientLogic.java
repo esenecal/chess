@@ -4,6 +4,7 @@ import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece.PieceType;
 import chess.ChessPosition;
+import exceptions.BadRequestException;
 import exceptions.InvalidAuthException;
 import exceptions.NonExistentGameException;
 import model.AuthData;
@@ -159,6 +160,11 @@ public class ClientLogic {
         // get legal moves for that position
         ChessGame game = currentGame.game();
         Collection<ChessMove> moves = game.validMoves(pos);
+        // just ensure that the legal moves is not null.
+        if (moves == null) {
+            throw new BadRequestException("Error: there is no piece at this position!");
+        }
+
         // iterate over all the moves and get the end move. That gives us the squares that must be highlighted.
         ArrayList<ChessPosition> validPositions = new ArrayList<>();
         for (ChessMove move : moves) {
