@@ -4,6 +4,7 @@ import chess.ChessGame;
 import chess.ChessMove;
 import client.ServerFacade;
 import com.google.gson.Gson;
+import exceptions.BadRequestException;
 import jakarta.websocket.*;
 import model.GameData;
 import websocket.commands.UserGameCommand;
@@ -14,6 +15,7 @@ import websocket.messages.ServerMessage;
 import websocket.messages.ServerNotificationMessage;
 
 import java.net.URI;
+import java.nio.channels.ClosedChannelException;
 
 import static ui.ClientView.*;
 
@@ -59,6 +61,7 @@ public class WebSocketCommunicator extends Endpoint {
     }
 
     public void connectCommand(int gameID, String authToken) throws Exception {
+        isOpen();
         // send a connect command.
         UserGameCommand ugc = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
         // serialize into json.
@@ -67,12 +70,14 @@ public class WebSocketCommunicator extends Endpoint {
     }
 
     public void leaveCommand(int gameID, String authToken) throws Exception {
+        isOpen();
         UserGameCommand ugc = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
         String msg = new Gson().toJson(ugc);
         this.session.getBasicRemote().sendText(msg);
     }
 
     public void moveCommand(int gameID, String authToken, ChessMove move) throws Exception {
+        isOpen();
         // serialize.
         UserMakeMoveCommand ugc = new UserMakeMoveCommand(authToken, gameID, move);
         String msg = new Gson().toJson(ugc);
@@ -80,6 +85,7 @@ public class WebSocketCommunicator extends Endpoint {
     }
 
     public void resignCommand(int gameID, String authToken) throws Exception {
+        isOpen();
         UserGameCommand ugc = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
         String msg = new Gson().toJson(ugc);
         this.session.getBasicRemote().sendText(msg);
@@ -88,5 +94,11 @@ public class WebSocketCommunicator extends Endpoint {
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {
         // see masteryLS Websocket.
+    }
+
+    public void isOpen() throws BadRequestException {
+        if (!this.session.isOpen()) {
+            throw new BadRequestException("Error: communication channel is not open. Try again later.");
+        }
     }
 }
